@@ -1,0 +1,66 @@
+---
+/* Süreç adımları: sıra gerçek bir sıra olduğu için numaralı.
+   Kartlar kaydırdıkça üst üste yığılır. */
+import Term from './Term.astro';
+import Icon from './Icon.astro';
+import { steps } from '../data/content';
+interface Props { detailed?: boolean }
+const { detailed = false } = Astro.props;
+---
+<ol class:list={['steps', { 'steps--detailed': detailed }]} role="list">
+  {steps.map((s, i) => (
+    <li class="step" style={`--n:${i}`}>
+      <article class="step__card">
+        <div class="step__top">
+          <span class="step__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <Term de={s.de} />
+        </div>
+        <h3><span class="sr-only">Adım {i + 1}: </span>{s.title}</h3>
+        <p>{s.text}</p>
+        {detailed && (
+          <ul class="step__list" role="list">
+            {s.details.map((d) => <li><Icon name="check" />{d}</li>)}
+          </ul>
+        )}
+        <span class="step__bar" aria-hidden="true"><span style={`width:${((i + 1) / steps.length) * 100}%`}></span></span>
+      </article>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .steps { display: grid; gap: 22px; padding: 0; margin: 0; }
+  .step { position: sticky; top: calc(120px + var(--n) * 14px); }
+  .step__card {
+    position: relative; display: grid; gap: 14px; overflow: hidden;
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.4rem);
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line), 0 -12px 40px -24px rgba(0, 22, 15, .25);
+  }
+  .step:nth-child(even) .step__card { background: linear-gradient(160deg, #fff 0%, #f0faf5 100%); }
+  .step:last-child .step__card { background: radial-gradient(120% 120% at 100% 0%, #01513d 0%, var(--ink) 70%); color: #fff; box-shadow: 0 -12px 40px -20px rgba(0, 22, 15, .5); }
+  .step:last-child p, .step:last-child .step__list li { color: var(--on-dark); }
+  .step:last-child :global(.term) { background: rgba(255,255,255,.1); color: #fff; }
+  .step:last-child :global(.term)::before { background: var(--sky); }
+  .step__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .step__num {
+    font-family: var(--f-display); font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem); font-weight: 800; line-height: 1; letter-spacing: -.05em;
+    background: var(--grad-brand); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .step:last-child .step__num { background: linear-gradient(120deg, #fff, #47cf9f); -webkit-background-clip: text; background-clip: text; }
+  .step h3 { font-size: var(--t-xl); }
+  .step p { color: var(--muted); max-width: 58ch; }
+  .step__list { display: grid; gap: 8px; margin-top: 4px; }
+  .step__list li { display: flex; gap: 10px; align-items: flex-start; font-size: .97rem; color: var(--text); }
+  .step__list :global(svg) { width: 18px; height: 18px; flex: none; margin-top: 4px; color: var(--sky); }
+  .step__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(10, 176, 133, .1); }
+  .step__bar span { display: block; height: 100%; background: var(--grad-brand); border-radius: 0 3px 3px 0; }
+
+  @media (max-width: 960px) {
+    .step { top: calc(90px + var(--n) * 10px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .step { position: static; }
+  }
+</style>

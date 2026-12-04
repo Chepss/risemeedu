@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://risemeedu.com/sitemap-index.xml

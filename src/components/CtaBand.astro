@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro';
+import LogoMark from './LogoMark.astro';
+import { site, waLink, waReady } from '../data/site';
+interface Props { title?: string; text?: string }
+const {
+  title = 'İlk adım tek bir mesaj.',
+  text = "Durumunuzu birkaç cümleyle yazın; size hangi yolun uygun olduğunu ve sonraki adımı birlikte konuşalım.",
+} = Astro.props;
+---
+<section class="cta">
+  <div class="cta__panel" data-reveal>
+    <span class="cta__glow" aria-hidden="true"></span>
+    <svg class="cta__beams" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="rgba(82, 207, 162,.22)" stroke-width=".7">
+        <line x1="0" y1="400" x2="600" y2="40"/><line x1="110" y1="400" x2="600" y2="120"/><line x1="230" y1="400" x2="600" y2="200"/><line x1="-120" y1="400" x2="600" y2="-40"/>
+      </g>
+    </svg>
+    <div class="container cta__inner">
+      <div class="cta__text">
+        <h2>{title}</h2>
+        <p>{text}</p>
+        <div class="cta__actions">
+          <a class="btn btn--sky" href={waLink()} target={waReady ? '_blank' : undefined} rel={waReady ? 'noopener' : undefined}>
+            <Icon name="whatsapp" /> WhatsApp’tan yazın
+          </a>
+          {site.formEnabled
+            ? <a class="btn btn--glass" href="/on-gorusme">Ön görüşme talebi <Icon name="arrow" class="arrow" /></a>
+            : <a class="btn btn--glass" href={`mailto:${site.email}`}><Icon name="mail" /> E-posta gönderin</a>}
+        </div>
+      </div>
+      <div class="cta__mark" aria-hidden="true"><LogoMark tone="light" /></div>
+    </div>
+  </div>
+</section>
+<style>
+  .cta { padding: var(--section) 10px 10px; }
+  .cta__panel {
+    position: relative; overflow: hidden; isolation: isolate;
+    padding-block: clamp(3.5rem, 2.5rem + 5vw, 7rem);
+    border-radius: var(--radius-xl);
+    background: radial-gradient(100% 140% at 85% 100%, #05674f 0%, var(--navy) 30%, var(--ink) 75%);
+    color: #fff;
+  }
+  .cta__glow { position: absolute; right: 5%; bottom: -40%; width: 50%; height: 90%; background: radial-gradient(closest-side, rgba(10, 176, 133,.55), transparent); filter: blur(30px); z-index: -1; }
+  .cta__beams { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .cta__inner { display: grid; grid-template-columns: 1.3fr .7fr; align-items: center; gap: 48px; }
+  .cta__text { display: grid; gap: 22px; justify-items: start; }
+  .cta h2 { font-size: var(--t-3xl); font-weight: 800; max-width: 14ch; }
+  .cta p { color: var(--on-dark); font-size: var(--t-lg); max-width: 46ch; }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+  .cta__mark { justify-self: center; width: min(100%, 300px); filter: drop-shadow(0 30px 60px rgba(52, 199, 154, .35)); }
+  .cta__mark :global(svg) { width: 100%; }
+  @media (max-width: 860px) { .cta__inner { grid-template-columns: 1fr; } .cta__mark { display: none; } }
+  @media (max-width: 620px) { .cta { padding-inline: 6px; padding-bottom: 6px; } .cta__panel { border-radius: var(--radius-lg); } }
+  @media (max-width: 480px) { .cta__actions .btn { width: 100%; } }
+</style>

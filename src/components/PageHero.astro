@@ -1,0 +1,60 @@
+---
+import Door from './Door.astro';
+import type { ImageMetadata } from 'astro';
+interface Props { eyebrow: string; title: string; lead?: string; image?: ImageMetadata; alt?: string }
+const { eyebrow, title, lead, image, alt = '' } = Astro.props;
+---
+<section class:list={['phero', { 'phero--img': image }]}>
+  <div class="phero__bg" aria-hidden="true">
+    <span class="phero__orb"></span>
+    <span class="phero__lines"></span>
+  </div>
+  <div class="container phero__grid">
+    <div class="phero__text">
+      <p class="eyebrow eyebrow--dark phero__in" style="--d:.05s">{eyebrow}</p>
+      <h1 class="phero__in" style="--d:.15s" set:html={title} />
+      {lead && <p class="phero__lead phero__in" style="--d:.3s">{lead}</p>}
+      <div class="phero__slot phero__in" style="--d:.45s"><slot /></div>
+    </div>
+    {image && (
+      <div class="phero__media phero__in" style="--d:.2s">
+        <Door src={image} alt={alt} ratio={1.02} eager sizes="(max-width: 900px) 70vw, 30vw" />
+      </div>
+    )}
+  </div>
+</section>
+<style>
+  .phero {
+    position: relative; isolation: isolate; overflow: hidden;
+    margin: 10px; border-radius: var(--radius-xl);
+    padding-block: clamp(8rem, 6rem + 5vw, 11rem) clamp(3.5rem, 2rem + 5vw, 6.5rem);
+    background: radial-gradient(110% 120% at 90% 20%, #01513d 0%, #012a1f 40%, var(--ink) 75%);
+    color: #fff;
+  }
+  .phero__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .phero__orb { position: absolute; right: -10%; top: -30%; width: 50vw; height: 50vw; border-radius: 50%; background: rgba(10, 176, 133,.25); filter: blur(90px); }
+  .phero__lines {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(60% 80% at 80% 30%, #000, transparent 75%);
+    -webkit-mask-image: radial-gradient(60% 80% at 80% 30%, #000, transparent 75%);
+  }
+  .phero__grid { display: grid; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
+  .phero--img .phero__grid { grid-template-columns: 1.1fr .9fr; }
+  .phero__text { display: grid; gap: 24px; justify-items: start; }
+  .phero h1 { font-size: var(--t-3xl); max-width: 15ch; letter-spacing: -.045em; }
+  .phero h1 :global(.accent) { background: linear-gradient(100deg, #47cf9f, #0ab085 50%, #83ddb7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .phero__lead { font-size: var(--t-lg); color: var(--on-dark); max-width: 54ch; }
+  .phero__slot:empty { display: none; }
+  .phero__in { opacity: 0; transform: translateY(20px); animation: ph-in 1s var(--ease-out) both; animation-delay: var(--d); }
+  @keyframes ph-in { to { opacity: 1; transform: none; } }
+
+  .phero__media { position: relative; width: min(100%, 600px); justify-self: end; margin-block: -2rem -3rem; }
+  @media (max-width: 900px) {
+    .phero--img .phero__grid { grid-template-columns: 1fr; }
+    .phero__media { justify-self: center; width: min(100%, 460px); margin-block: 0 -2rem; }
+  }
+  @media (max-width: 620px) { .phero { margin: 6px; border-radius: var(--radius-lg); } }
+  @media (prefers-reduced-motion: reduce) { .phero__in { animation: none; opacity: 1; transform: none; } }
+</style>

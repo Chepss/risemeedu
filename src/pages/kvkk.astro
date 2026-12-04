@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+/* TODO: KVKK aydınlatma metni, çerez politikası ve İYS onay metni hazırlanınca bu sayfaya eklenecek. */
+const parts = [
+  { id: 'aydinlatma', title: 'Kişisel verilerin korunması aydınlatma metni' },
+  { id: 'cerez', title: 'Çerez politikası' },
+  { id: 'iys', title: 'Ticari elektronik ileti onayı (İYS)' },
+];
+---
+<Base title="KVKK ve gizlilik" description="Kişisel verilerin korunması, çerez politikası ve ticari ileti onayı." noindex>
+  <PageHero eyebrow="Yasal" title="KVKK ve gizlilik" lead="Bu sayfadaki metinler hazırlanıyor. Yayımlanana kadar sitemizde kişisel veri toplayan bir form bulunmuyor." />
+  <section class="section legal">
+    <div class="container narrow">
+      {parts.map((p) => (
+        <section id={p.id} class="legal__part" data-reveal>
+          <h2>{p.title}</h2>
+          <p>Metin hazırlanıyor.</p>
+        </section>
+      ))}
+      <p class="legal__contact">Sorularınız için: <a class="link" href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .legal { padding-top: clamp(2.5rem, 2rem + 2vw, 4rem); }
+  .narrow { max-width: 820px; }
+  .legal__part { padding: 28px 0; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+  .legal__part h2 { font-size: var(--t-xl); }
+  .legal__part p { color: var(--muted); }
+  .legal__contact { padding-top: 28px; border-top: 1px solid var(--line); }
+</style>

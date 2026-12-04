@@ -1,0 +1,246 @@
+---
+/*
+  Sitenin imza öğesi: logodaki açık kapı, gerçek 3D olarak.
+  - Sahne perspektifle hafifçe döndürülür (sağ kenar izleyiciye yakın, logodaki gibi).
+  - Fotoğraf duvarın derinliğinde durur; dört iç yüzey (pervaz) içeriden gelen ışıkla aydınlanır.
+  - Kalın kapı kanadı (ön/arka yüz + kenar) menteşeden dönerek izleyiciye doğru açılır.
+  - Zemindeki ışık, yere yatırılmış bir düzlemdir; kapının önüne doğru yayılır.
+*/
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  eager?: boolean;
+  /** Bileşenin en/boy oranı */
+  ratio?: number;
+  sizes?: string;
+}
+const { src, alt, eager = false, ratio = 0.82, sizes = '(max-width: 960px) 60vw, 26vw' } = Astro.props;
+---
+<figure class="door" data-door style={`--ratio:${ratio}`}>
+  <span class="door__halo" aria-hidden="true"></span>
+  <div class="door__scene">
+    <!-- Duvarın içinde, derinlikte duran manzara -->
+    <div class="door__view">
+      <Image
+        src={src}
+        alt={alt}
+        widths={[480, 720, 960, 1024]}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        class="door__img"
+      />
+      <span class="door__bloom" aria-hidden="true"></span>
+    </div>
+
+    <!-- Pervazın iç yüzleri -->
+    <span class="door__jamb door__jamb--l" aria-hidden="true"></span>
+    <span class="door__jamb door__jamb--r" aria-hidden="true"></span>
+    <span class="door__jamb door__jamb--t" aria-hidden="true"></span>
+    <span class="door__jamb door__jamb--b" aria-hidden="true"></span>
+
+    <!-- Zemine düşen ışık -->
+    <span class="door__floor" aria-hidden="true"></span>
+
+    <!-- Boşluğun etrafındaki ışık çizgisi (kapalıyken kenarlardan ışık sızar) -->
+    <span class="door__rim" aria-hidden="true"></span>
+
+    <!-- Kanat -->
+    <div class="door__leaf" aria-hidden="true">
+      <div class="door__face door__face--front"><span class="door__sheen"></span></div>
+      <!-- Arka yüz: logodaki gibi menteşe tarafında açık mavi iç şerit -->
+      <div class="door__face door__face--back"><span class="door__inlay"></span><span class="door__sheen"></span></div>
+      <span class="door__edge"></span>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .door {
+    --depth: 46px;      /* duvar kalınlığı */
+    --thick: 10px;      /* kanat kalınlığı */
+    --r: 10px;          /* boşluk ve kanat köşe yarıçapı */
+    --open: -96deg;    /* açılma açısı */
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--ratio);
+    margin: 0;
+    perspective: 1700px;
+    perspective-origin: 58% 42%;
+  }
+
+  .door__halo {
+    position: absolute; left: 30%; right: 0; top: 0; bottom: 10%;
+    background: radial-gradient(48% 46% at 62% 46%, rgba(10, 176, 133, .55), rgba(10, 176, 133, 0) 72%);
+    filter: blur(34px); opacity: 0; transition: opacity 2.2s var(--ease-out) .5s; pointer-events: none;
+  }
+
+  .door__scene {
+    position: absolute; left: 36%; right: 7%; top: 7%; bottom: 15%;
+    transform-style: preserve-3d;
+    transform: rotateY(-21deg);
+  }
+
+  /* ---------- Manzara (duvarın arkasında) ---------- */
+  .door__view {
+    position: absolute; inset: 0; overflow: hidden; border-radius: var(--r);
+    transform: translateZ(calc(var(--depth) * -1));
+    background: #c9edde;
+  }
+  .door__img {
+    width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%;
+    transform: scale(1.18);
+    filter: brightness(1.5) saturate(.6) blur(1px);
+    transition: transform 2.8s var(--ease-out) .3s, filter 2.2s var(--ease-out) .45s;
+  }
+  .door__bloom {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(70% 55% at 70% 18%, rgba(255, 246, 225, .55), transparent 70%),
+      linear-gradient(180deg, transparent 70%, rgba(255, 255, 255, .25));
+    mix-blend-mode: screen; opacity: .9;
+    transition: opacity 2s var(--ease-out) .6s;
+  }
+
+  /* ---------- Pervaz iç yüzleri (izleyiciden duvarın içine) ---------- */
+  .door__jamb { position: absolute; pointer-events: none; backface-visibility: hidden; }
+  .door__jamb--l {
+    left: 0; top: 0; bottom: 0; width: var(--depth);
+    transform-origin: left center; transform: rotateY(90deg);
+    background: linear-gradient(90deg, #013326 0%, #077c60 70%, #47cf9f 100%);
+  }
+  .door__jamb--r {
+    right: 0; top: 0; bottom: 0; width: var(--depth);
+    transform-origin: right center; transform: rotateY(-90deg);
+    background: linear-gradient(270deg, #013326 0%, #069371 70%, #83ddb7 100%);
+  }
+  .door__jamb--t {
+    left: 0; right: 0; top: 0; height: var(--depth);
+    transform-origin: center top; transform: rotateX(-90deg);
+    background: linear-gradient(180deg, #012b20 0%, #037157 75%, #47cf9f 100%);
+  }
+  .door__jamb--b {
+    left: 0; right: 0; bottom: 0; height: var(--depth);
+    transform-origin: center bottom; transform: rotateX(90deg);
+    background: linear-gradient(0deg, #4ecba2 0%, #e3f6ed 100%);
+  }
+
+  /* ---------- Zemin ışığı ---------- */
+  .door__floor {
+    position: absolute; left: -22%; right: -22%; top: 100%; height: 95%;
+    transform-origin: center top; transform: rotateX(90deg);
+    background: linear-gradient(180deg, rgba(225, 246, 236, .95) 0%, rgba(113, 213, 174, .5) 22%, rgba(10, 176, 133, .16) 55%, rgba(10, 176, 133, 0) 100%);
+    clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
+    filter: blur(3px);
+    opacity: 0; transition: opacity 1.8s var(--ease-out) .9s;
+    pointer-events: none;
+  }
+
+  /* ---------- Işık çizgisi ---------- */
+  .door__rim {
+    position: absolute; inset: -2px; pointer-events: none; border-radius: calc(var(--r) + 2px);
+    transform: translateZ(0.5px);
+    box-shadow:
+      0 0 0 1px rgba(131, 221, 183, .55),
+      0 0 18px 2px rgba(10, 176, 133, .55),
+      0 0 60px 8px rgba(10, 176, 133, .25);
+    transition: box-shadow 1.6s var(--ease-out) .4s;
+  }
+  .door.is-open .door__rim {
+    box-shadow:
+      0 0 0 1px rgba(131, 221, 183, .45),
+      0 0 14px 1px rgba(10, 176, 133, .35),
+      0 0 50px 6px rgba(10, 176, 133, .15);
+  }
+
+  /* ---------- Kanat ---------- */
+  .door__leaf {
+    position: absolute; inset: 0;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--thick) / 2)) rotateY(0deg);
+    transition: transform 2.2s var(--ease-door) .25s;
+  }
+  .door__face {
+    position: absolute; inset: 0; overflow: hidden;
+    backface-visibility: hidden;
+    border-radius: var(--r);
+  }
+  /* Ön yüz: logodaki koyu kanat gradyanı, ince ışıklı kenar */
+  .door__face--front {
+    transform: translateZ(calc(var(--thick) / 2));
+    background: linear-gradient(160deg, #037258 0%, #01513d 45%, #01392b 100%);
+    box-shadow: inset 0 0 0 1px rgba(131, 221, 183, .28), inset 0 1px 0 rgba(255, 255, 255, .25);
+  }
+  /* Arka yüz (açıkken görünen): yerel sol = serbest kenar, yerel sağ = menteşe */
+  .door__face--back {
+    transform: rotateY(180deg) translateZ(calc(var(--thick) / 2));
+    background: linear-gradient(100deg, #01392b 0%, #01513d 50%, #06634c 100%);
+    box-shadow: inset 0 0 0 1px rgba(131, 221, 183, .3), inset 0 1px 0 rgba(255, 255, 255, .22);
+  }
+  .door__inlay {
+    position: absolute; right: 9%; top: 17%; bottom: 13%; width: 24%;
+    border-radius: calc(var(--r) * .6);
+    background: linear-gradient(180deg, #27cc97 0%, #068f6e 100%);
+    box-shadow: 0 0 30px rgba(10, 176, 133, .45), inset 0 1px 0 rgba(255, 255, 255, .35);
+  }
+  /* Yüzeyde kayan ince parlama */
+  .door__sheen {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 0%, transparent 38%, rgba(255, 255, 255, .14) 48%, transparent 58%, transparent 100%);
+    background-size: 250% 100%; background-position: 100% 0;
+    transition: background-position 2.4s var(--ease-out) .3s;
+  }
+  .door.is-open .door__sheen { background-position: 0% 0; }
+  .door__edge {
+    position: absolute; top: 0; bottom: 0; left: calc(100% - var(--thick) / 2); width: var(--thick);
+    transform: rotateY(90deg);
+    border-radius: 2px;
+    background: linear-gradient(180deg, #83ddb7, #0ec994 40%, #068f6e);
+    box-shadow: 0 0 16px rgba(10, 176, 133, .6);
+  }
+
+  /* ---------- Açık hâl ---------- */
+  .door.is-open .door__leaf { transform: translateZ(calc(var(--thick) / 2)) rotateY(var(--open)); }
+  .door.is-open .door__img { transform: scale(1); filter: none; }
+  .door.is-open .door__bloom { opacity: .45; }
+  .door.is-open .door__floor { opacity: 1; }
+  .door.is-open .door__halo { opacity: 1; }
+
+  .no-js .door .door__leaf { transform: translateZ(calc(var(--thick) / 2)) rotateY(var(--open)); }
+  .no-js .door .door__img { transform: none; filter: none; }
+  .no-js .door .door__floor, .no-js .door .door__halo { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .door .door__leaf { transform: translateZ(calc(var(--thick) / 2)) rotateY(var(--open)); }
+    .door .door__img { transform: none; filter: none; }
+    .door .door__floor, .door .door__halo { opacity: 1; }
+  }
+  @media (max-width: 620px) {
+    .door { --depth: 30px; --thick: 10px; }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const doors = document.querySelectorAll<HTMLElement>('[data-door]');
+    if (!doors.length) return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const door = e.target as HTMLElement;
+        const img = door.querySelector('img');
+        const open = () => requestAnimationFrame(() => door.classList.add('is-open'));
+        if (img && !img.complete) img.addEventListener('load', open, { once: true }); else open();
+        setTimeout(open, 1600); // görsel geç yüklenirse yine de aç
+        io.unobserve(door);
+      }
+    }, { threshold: 0.3 });
+    doors.forEach((d) => io.observe(d));
+  });
+</script>

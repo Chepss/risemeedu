@@ -1,0 +1,62 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, nav, waLink, waReady } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <svg class="ftr__beams" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="ftr-line" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0cb58a" stop-opacity="0"/><stop offset=".6" stop-color="#0cb58a" stop-opacity=".3"/><stop offset="1" stop-color="#0cb58a" stop-opacity=".55"/></linearGradient></defs>
+    <g fill="none" stroke="url(#ftr-line)" stroke-width=".6">
+      <line x1="40" y1="400" x2="600" y2="40"/><line x1="140" y1="400" x2="600" y2="110"/><line x1="240" y1="400" x2="600" y2="190"/><line x1="-40" y1="400" x2="600" y2="-20"/>
+    </g>
+  </svg>
+  <div class="container ftr__grid">
+    <div class="ftr__brand">
+      <Logo tone="light" />
+      <p>Almanya’da üniversite okumak isteyen öğrencilere ve ailelerine, ilk görüşmeden Almanya’daki ilk haftaya kadar Türkçe danışmanlık.</p>
+    </div>
+    <nav class="ftr__col" aria-label="Alt menü">
+      <h2>Sayfalar</h2>
+      <ul role="list">
+        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="ftr__col">
+      <h2>Başlayın</h2>
+      <ul role="list">
+        <li><a href="/on-gorusme">Ön görüşme talebi</a></li>
+        <li><a href="/iletisim">İletişim</a></li>
+        <li><a href="/kvkk">KVKK ve gizlilik</a></li>
+      </ul>
+    </div>
+    <div class="ftr__col">
+      <h2>İletişim</h2>
+      <ul role="list" class="ftr__contact">
+        <li><Icon name="whatsapp" /><a href={waLink()} target={waReady ? '_blank' : undefined} rel={waReady ? 'noopener' : undefined}>{waReady ? 'WhatsApp destek hattı' : 'WhatsApp hattı yakında'}</a></li>
+        <li><Icon name="mail" /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><Icon name="pin" /><span>{site.address.lines.join(', ')}</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container ftr__bottom">
+    <span>© {year} {site.legalName || 'RiseMe Edu'}</span>
+    <span>risemeedu.com</span>
+  </div>
+</footer>
+
+<style>
+  .ftr { position: relative; overflow: hidden; margin: 0 10px 10px; border-radius: var(--radius-xl); background: var(--ink); color: var(--on-dark-muted); padding-top: clamp(4rem, 3rem + 4vw, 6rem); }
+  .ftr__beams { position: absolute; right: 0; bottom: 0; width: min(70%, 900px); height: 100%; pointer-events: none; }
+  .ftr__grid { position: relative; display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 48px 32px; padding-bottom: 64px; }
+  .ftr__brand p { margin-top: 20px; max-width: 34ch; font-size: .95rem; }
+  .ftr__col h2 { font-family: var(--f-display); font-size: .82rem; font-weight: 700; letter-spacing: .02em; color: #50cca2; margin-bottom: 18px; }
+  .ftr__col ul { display: grid; gap: 10px; }
+  .ftr a { color: var(--on-dark); text-decoration: none; transition: color .2s; }
+  .ftr a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .ftr__contact li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-size: .95rem; }
+  .ftr__contact :global(svg) { width: 18px; height: 18px; margin-top: 3px; color: #50cca2; }
+  .ftr__bottom { position: relative; display: flex; justify-content: space-between; gap: 16px; padding-block: 22px 28px; border-top: 1px solid rgba(255,255,255,.1); font-size: .85rem; }
+  @media (max-width: 900px) { .ftr__grid { grid-template-columns: 1fr 1fr; } .ftr__brand { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .ftr__grid { grid-template-columns: 1fr; } .ftr__bottom { flex-direction: column; } }
+</style>

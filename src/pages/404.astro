@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import LogoMark from '../components/LogoMark.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Sayfa bulunamadı" noindex>
+  <section class="nf">
+    <div class="container nf__inner">
+      <LogoMark class="nf__mark" tone="light" animate />
+      <p class="eyebrow eyebrow--dark">404</p>
+      <h1>Bu kapı bir yere açılmıyor.</h1>
+      <p class="lead">Aradığınız sayfa taşınmış ya da hiç olmamış olabilir.</p>
+      <a class="btn btn--sky" href="/">Ana sayfaya dönün <Icon name="arrow" class="arrow" /></a>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { margin: 10px; border-radius: var(--radius-xl); padding-block: clamp(9rem, 7rem + 6vw, 13rem) clamp(5rem, 4rem + 4vw, 8rem); background: radial-gradient(110% 120% at 50% 100%, #01513d 0%, #012a1f 40%, var(--ink) 75%); color: #fff; }
+  .nf .lead { color: var(--on-dark); }
+  .nf__inner { display: grid; gap: 20px; justify-items: center; text-align: center; }
+  .nf__inner :global(.nf__mark) { width: 140px; margin-bottom: 12px; filter: drop-shadow(0 20px 40px rgba(52,199,154,.4)); }
+  .nf h1 { font-size: var(--t-3xl); max-width: 14ch; }
+</style>

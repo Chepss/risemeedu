@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import { waLink, waReady } from '../data/site';
+---
+{waReady && (
+  <a class="fwa" href={waLink()} target="_blank" rel="noopener" aria-label="WhatsApp destek hattına yazın" data-fwa>
+    <Icon name="whatsapp" />
+    <span class="fwa__label">Sorunuz mu var?</span>
+  </a>
+)}
+<style>
+  .fwa {
+    position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40;
+    display: inline-flex; align-items: center; gap: 0; height: 58px; padding: 0 17px; border-radius: 999px;
+    background: #1fb855; color: #fff; text-decoration: none; font-weight: 600;
+    box-shadow: 0 14px 30px -12px rgba(18, 120, 60, .55);
+    transform: translateY(120%); opacity: 0;
+    transition: transform .6s var(--ease-out), opacity .4s, gap .4s var(--ease-out), padding .4s var(--ease-out);
+  }
+  .fwa.is-visible { transform: none; opacity: 1; }
+  .fwa :global(svg) { width: 24px; height: 24px; flex: none; }
+  .fwa__label { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .5s var(--ease-out); }
+  .fwa:hover { gap: 10px; padding-right: 22px; }
+  .fwa:hover .fwa__label { max-width: 160px; }
+</style>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const el = document.querySelector<HTMLElement>('[data-fwa]');
+    if (!el) return;
+    const ac = new AbortController();
+    const update = () => el.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.5);
+    update();
+    window.addEventListener('scroll', update, { passive: true, signal: ac.signal });
+    document.addEventListener('astro:before-swap', () => ac.abort(), { once: true });
+  });
+</script>

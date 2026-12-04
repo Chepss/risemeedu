@@ -1,0 +1,47 @@
+---
+/* Kapı amblemi — public/brand/risemeedu-mark.svg ile aynı geometri (B. Petrol Mavisi + Zümrüt Yeşili).
+   tone="light": koyu zeminler için beyaz kanatlı sürüm. Kanat rengi --mark-leaf ile dışarıdan da değiştirilebilir. */
+interface Props { class?: string; animate?: boolean; glow?: boolean; tone?: 'color' | 'light' }
+const { class: cls = '', animate = false, glow = true, tone = 'color' } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 7);
+const glowColor = tone === 'light' ? '#34C79A' : '#14907F';
+const [glowIn, glowMid] = tone === 'light' ? ['.5', '.2'] : ['.6', '.28'];
+---
+<svg class:list={['mark', `mark--${tone}`, cls, { 'mark--animate': animate }]} viewBox={glow ? '-45 2 273 240' : '0 2 183 212'} aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`i-${uid}`} x1="0" y1="62" x2="0" y2="174" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#26CB9A"/><stop offset="1" stop-color="#11917A"/></linearGradient>
+    <linearGradient id={`r-${uid}`} x1="0" y1="14" x2="0" y2="214" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#18AD86"/><stop offset="1" stop-color="#0F8A74"/></linearGradient>
+    {glow && (
+      <Fragment>
+        <radialGradient id={`gl-${uid}`} cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(20 187.37) rotate(-23.33) scale(70.8 30)"><stop offset="0" stop-color={glowColor} stop-opacity={glowIn}/><stop offset=".4" stop-color={glowColor} stop-opacity={glowMid}/><stop offset="1" stop-color={glowColor} stop-opacity="0"/></radialGradient>
+        <radialGradient id={`gr-${uid}`} cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(150 202.76) rotate(18.82) scale(82.4 30)"><stop offset="0" stop-color={glowColor} stop-opacity={glowIn}/><stop offset=".4" stop-color={glowColor} stop-opacity={glowMid}/><stop offset="1" stop-color={glowColor} stop-opacity="0"/></radialGradient>
+      </Fragment>
+    )}
+  </defs>
+  {glow && (
+    <g class="mark__glow">
+      <path fill={`url(#gl-${uid})`} d="M81 163.5L51 174L0 196L-45 215.41L-45 242L-31.14 242Z"/>
+      <path fill={`url(#gr-${uid})`} d="M115.5 191L183 214L228 229.33L228 242L42.64 242Z"/>
+    </g>
+  )}
+  <path class="mark__inner" fill={`url(#i-${uid})`} d="M49.5 61.42L81 73.5L81 163.5L49.5 174.53Z"/>
+  <path class="mark__leaf" d="M0 7.05A5 5 0 0 1 6.65 2.33L115.5 40.5L51 62L51 174L0 196Z"/>
+  <path class="mark__frame" fill={`url(#r-${uid})`} d="M115.5 40.5L177.54 16.14A4 4 0 0 1 183 19.87L183 214L115.5 191Z"/>
+</svg>
+<style>
+  .mark { overflow: visible; }
+  .mark--light { --mark-leaf: #fff; }
+  .mark__leaf { fill: var(--mark-leaf, #0b4230); transition: fill .5s var(--ease-out); }
+  .mark__leaf, .mark__frame, .mark__inner, .mark__glow { transform-box: fill-box; }
+  .mark__leaf { transform-origin: 100% 50%; }
+  .mark__frame { transform-origin: 0% 50%; }
+  .mark__glow { transform-origin: 50% 0; }
+  .mark--animate .mark__leaf { animation: mark-leaf 1.3s var(--ease-door) .15s both; }
+  .mark--animate .mark__frame { animation: mark-frame 1.3s var(--ease-door) .15s both; }
+  .mark--animate .mark__inner { animation: mark-in .9s var(--ease-out) .7s both; }
+  .mark--animate .mark__glow { animation: mark-glow 1.4s var(--ease-out) .6s both; }
+  @keyframes mark-leaf { from { transform: perspective(900px) rotateY(-50deg); opacity: 0; } }
+  @keyframes mark-frame { from { transform: perspective(900px) rotateY(50deg); opacity: 0; } }
+  @keyframes mark-in { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes mark-glow { from { opacity: 0; transform: scaleY(.2); } }
+</style>

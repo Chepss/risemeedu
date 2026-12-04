@@ -1,0 +1,194 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Term from '../components/Term.astro';
+import Icon from '../components/Icon.astro';
+import { paths } from '../data/content';
+import library from '../assets/images/library.jpg';
+import classroom from '../assets/images/classroom.jpg';
+import campus from '../assets/images/campus.jpg';
+import arrival from '../assets/images/arrival.jpg';
+
+const images = { library, classroom, campus } as const;
+const alts = {
+  library: 'Modern bir üniversite kütüphanesinde ders çalışan öğrenci.',
+  classroom: 'Bir hazırlık sınıfında öğretmenle Almanca çalışan uluslararası öğrenciler.',
+  campus: 'Sonbaharda tarihi bir Alman üniversitesinin avlusunda yürüyen öğrenciler.',
+} as const;
+
+const languages = [
+  { level: 'C1', name: 'Almanca lisans ve yüksek lisans', exams: 'TestDaF (4×4), DSH-2, telc C1 Hochschule, Goethe C2' },
+  { level: 'B1–B2', name: 'Studienkolleg giriş sınavı', exams: 'Okulun kendi sınavı; çoğu yerde B1–B2 belgesi ön koşul' },
+  { level: 'B2–C1', name: 'İngilizce programlar', exams: 'IELTS Academic, TOEFL iBT; program şartına göre değişir' },
+];
+
+const types = [
+  { title: 'Üniversite', de: 'Universität', text: 'Araştırma odaklı, kuramsal ağırlıklı eğitim. Tıp, hukuk ve doktora yalnızca üniversitelerde.' },
+  { title: 'Uygulamalı bilimler üniversitesi', de: 'Hochschule (HAW)', text: 'Uygulama ve staj ağırlıklı, sektörle iç içe programlar. Mühendislik, işletme ve tasarımda güçlü.' },
+  { title: 'Sanat ve müzik yüksekokulu', de: 'Kunst- / Musikhochschule', text: 'Yetenek sınavı ve portfolyo ile öğrenci kabul eden okullar.' },
+];
+---
+<Base title="Almanya’da üniversite" description="Lisans, Studienkolleg ve yüksek lisans yolları; dil şartları, okul türleri ve başvuru takvimi.">
+  <PageHero
+    eyebrow="Almanya’da üniversite"
+    title="Hangi kapıdan gireceğinizi <span class='accent'>birlikte</span> bulalım."
+    lead="Almanya’ya üç yoldan gidilir: doğrudan lisans, Studienkolleg ya da yüksek lisans. Hangisinin size uygun olduğunu diplomanız, sınav sonucunuz ve dil seviyeniz belirler."
+    image={arrival}
+    alt="Valiziyle büyük bir Alman garına varan öğrenci."
+  >
+    <nav class="jump" aria-label="Sayfa içi">
+      {paths.map((p) => <a href={`#${p.id}`}>{p.title}</a>)}
+      <a href="#dil">Dil şartları</a>
+      <a href="#takvim">Takvim</a>
+    </nav>
+  </PageHero>
+
+  {paths.map((p, i) => (
+    <section class:list={['section', 'path']} id={p.id}>
+      <div class:list={['container', 'path__grid', { 'path__grid--flip': i % 2 === 1 }]}>
+        <div class="path__media" data-reveal>
+          <Image src={images[p.image as keyof typeof images]} alt={alts[p.image as keyof typeof alts]} widths={[500, 800, 1100]} sizes="(max-width: 900px) 92vw, 44vw" />
+          <span class="path__badge glass"><span class="path__badge-icon"><Icon name="book" /></span><span><b>{p.title}</b><small lang="de">{p.de}</small></span></span>
+        </div>
+        <div class="path__text">
+          <div class="path__label" data-reveal><Term de={p.de} /></div>
+          <h2 data-reveal style="--i:1">{p.title}</h2>
+          <p class="lead" data-reveal style="--i:2">{p.summary}</p>
+          <ul class="path__points" role="list">
+            {p.points.map((pt, j) => <li data-reveal style={`--i:${j + 3}`}><Icon name="check" /><span>{pt}</span></li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section panel-dark" id="dil">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <p class="eyebrow eyebrow--dark" data-reveal>Dil şartları</p>
+        <h2 data-reveal style="--i:1">Hangi seviye, <span class="grad-text">hangi sınav?</span></h2>
+        <p class="lead" data-reveal style="--i:2">Kabul edilen belgeler okula ve programa göre değişir; başvuru yapacağınız her program için ayrıca kontrol ediyoruz.</p>
+      </div>
+      <div class="langs">
+        {languages.map((l, i) => (
+          <div class="lang" data-reveal style={`--i:${i}`}>
+            <span class="lang__level">{l.level}</span>
+            <div><h3>{l.name}</h3><p>{l.exams}</p></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>Okul türleri</p>
+        <h2 data-reveal style="--i:1">Her yükseköğretim kurumu <span class="accent">aynı değil.</span></h2>
+      </div>
+      <ul class="types" role="list">
+        {types.map((t, i) => (
+          <li data-reveal style={`--i:${i}`}>
+            <span class="types__icon"><Icon name={(['book', 'calendar', 'globe'] as const)[i]} /></span>
+            <Term de={t.de} />
+            <h3>{t.title}</h3>
+            <p>{t.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="takvim">
+    <div class="container cal">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>Başvuru takvimi</p>
+        <h2 data-reveal style="--i:1">İki dönem, <span class="accent">iki son tarih.</span></h2>
+        <p class="lead" data-reveal style="--i:2">Pek çok üniversitede uni-assist üzerinden geçerli olan genel tarihler. Bazı programların kendi, daha erken son tarihleri vardır.</p>
+      </div>
+      <div class="cal__grid">
+        <div class="cal__card" data-reveal>
+          <Term de="Wintersemester" />
+          <h3>Kış dönemi</h3>
+          <dl>
+            <div><dt>Dersler başlar</dt><dd>Ekim</dd></div>
+            <div><dt>Son başvuru</dt><dd>Genellikle 15 Temmuz</dd></div>
+          </dl>
+        </div>
+        <div class="cal__card" data-reveal style="--i:1">
+          <Term de="Sommersemester" />
+          <h3>Yaz dönemi</h3>
+          <dl>
+            <div><dt>Dersler başlar</dt><dd>Nisan</dd></div>
+            <div><dt>Son başvuru</dt><dd>Genellikle 15 Ocak</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Hangi yolun size uygun olduğunu konuşalım." />
+</Base>
+
+<style>
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; }
+  .jump a { padding: 9px 18px; border-radius: 999px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); color: #fff; font-size: .92rem; font-weight: 600; text-decoration: none; backdrop-filter: blur(8px); transition: background-color .3s, color .3s, box-shadow .3s; }
+  .jump a:hover { background: #fff; color: var(--text); box-shadow: none; }
+
+  .path { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
+  .path + .path { padding-top: 0; }
+  .path__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 1rem + 5vw, 6rem); align-items: center; }
+  .path__grid--flip .path__media { order: 2; }
+  .path__media { position: relative; }
+  .path__media :global(img) { width: 100%; aspect-ratio: 1.1; object-fit: cover; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+  .path__badge { position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 10px; border-radius: 18px; color: #fff; background: rgba(0, 22, 15, .45); }
+  .path__badge-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--grad-brand); }
+  .path__badge-icon :global(svg) { width: 20px; height: 20px; }
+  .path__badge > span:last-child { display: grid; line-height: 1.3; }
+  .path__badge b { font-family: var(--f-display); }
+  .path__badge small { color: var(--on-dark); }
+  .path__text { display: grid; gap: 18px; justify-items: start; }
+  .path__text h2 { font-size: var(--t-3xl); }
+  .path__points { display: grid; gap: 10px; margin-top: 8px; width: 100%; }
+  .path__points li { display: grid; grid-template-columns: 30px 1fr; gap: 14px; align-items: start; padding: 16px 18px; border-radius: var(--radius); background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); }
+  .path__points :global(svg) { width: 30px; height: 30px; padding: 6px; border-radius: 10px; background: var(--paper); color: var(--sky); box-shadow: 0 4px 12px -6px rgba(6, 136, 105,.5); }
+
+  .langs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .lang {
+    display: grid; align-content: start; gap: 16px; padding: 30px 28px 32px; border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
+    transition: transform .5s var(--ease-out), box-shadow .5s;
+  }
+  .lang:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px rgba(71, 207, 159,.5), 0 20px 40px -20px rgba(10, 176, 133,.5); }
+  .lang__level { font-family: var(--f-display); font-size: clamp(2.6rem, 2rem + 2.4vw, 4rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; background: linear-gradient(110deg, #fff, #47cf9f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lang h3 { font-size: var(--t-lg); margin-bottom: 8px; }
+  .lang p { color: var(--on-dark-muted); }
+
+  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .types li { display: grid; align-content: start; justify-items: start; gap: 14px; padding: 30px 28px; border-radius: var(--radius-lg); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); transition: transform .5s var(--ease-out), box-shadow .5s var(--ease-out); }
+  .types li:hover { transform: translateY(-5px); box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-lg); }
+  .types__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--grad-brand); color: #fff; box-shadow: 0 12px 24px -10px rgba(6, 136, 105,.7); }
+  .types__icon :global(svg) { width: 24px; height: 24px; }
+  .types p { color: var(--muted); }
+
+  .cal__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .cal__card { position: relative; overflow: hidden; display: grid; justify-items: start; gap: 14px; padding: clamp(1.8rem, 1.2rem + 2vw, 2.8rem); border-radius: var(--radius-xl); background: radial-gradient(100% 120% at 100% 0%, #01513d, var(--ink) 70%); color: #fff; }
+  .cal__card:nth-child(2) { background: radial-gradient(100% 120% at 100% 0%, #0ec994, #008969 45%, var(--navy) 100%); }
+  .cal__card :global(.term) { background: rgba(255,255,255,.1); color: var(--on-dark); }
+  .cal__card :global(.term)::before { color: #65d3a9; }
+  .cal__card h3 { font-size: var(--t-2xl); }
+  .cal__card dl { display: grid; gap: 10px; width: 100%; margin-top: 8px; }
+  .cal__card dl div { display: flex; justify-content: space-between; gap: 16px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.15); }
+  .cal__card dt { color: var(--on-dark-muted); }
+  .cal__card dd { margin: 0; font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .path__grid { grid-template-columns: 1fr; }
+    .path__grid--flip .path__media { order: 0; }
+    .path__media :global(img) { aspect-ratio: 4 / 3; }
+    .types, .cal__grid { grid-template-columns: 1fr; }
+    .langs { grid-template-columns: 1fr; }
+  }
+</style>

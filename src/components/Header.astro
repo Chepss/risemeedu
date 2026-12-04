@@ -1,0 +1,265 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, waLink, waReady } from '../data/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="hdr" data-header transition:persist>
+  <!-- Liquid glass kırılma filtresi (yalnızca Chromium'da devreye girer) -->
+  <svg class="hdr__defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="hdr-liquid" x="0" y="0" width="100%" height="100%" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feImage data-liquid-map x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="soft" />
+      <feDisplacementMap in="soft" in2="map" scale="18" xChannelSelector="R" yChannelSelector="G" result="refract" />
+      <feGaussianBlur in="refract" stdDeviation="5" />
+    </filter>
+  </svg>
+
+  <div class="hdr__bar">
+    <span class="hdr__glass" aria-hidden="true"></span>
+    <Logo class="hdr__logo" />
+    <nav class="hdr__nav" aria-label="Ana menü">
+      <ul role="list">
+        {nav.map((item) => (
+          <li><a href={item.href} data-nav aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="hdr__actions">
+      <a class="btn btn--sky hdr__cta" href={waLink()} target={waReady ? '_blank' : undefined} rel={waReady ? 'noopener' : undefined}>
+        <Icon name="whatsapp" /> <span>WhatsApp’tan yazın</span>
+      </a>
+      <button class="hdr__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <span class="sr-only">Menüyü aç</span>
+        <span class="hdr__burger" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="sheet" id="mobile-menu" data-menu hidden>
+    <nav class="sheet__nav" aria-label="Mobil menü">
+      <ul role="list">
+        <li style="--i:0"><a href="/" data-nav aria-current={path === '/' ? 'page' : undefined}>Ana sayfa</a></li>
+        {nav.map((item, i) => (
+          <li style={`--i:${i + 1}`}><a href={item.href} data-nav aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+        <li style={`--i:${nav.length + 1}`}><a href="/iletisim" data-nav aria-current={isActive('/iletisim') ? 'page' : undefined}>İletişim</a></li>
+      </ul>
+      <a class="btn btn--sky sheet__cta" href={waLink()} target={waReady ? '_blank' : undefined} rel={waReady ? 'noopener' : undefined}>
+        <Icon name="whatsapp" /> WhatsApp’tan yazın
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; padding: 18px var(--gutter) 0; pointer-events: none; }
+  .hdr__bar {
+    pointer-events: auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    width: min(100%, calc(var(--max) + 40px)); height: 68px; margin-inline: auto; padding: 0 10px 0 22px;
+    border-radius: 999px;
+    position: relative; isolation: isolate;
+  }
+  .hdr__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  /*
+    Liquid glass
+    - Bulanıklık her durumda aynı kalır; kaydırınca yalnızca renk tonu ve gölge değişir
+      (backdrop-filter değerini değiştirmek her karede yeniden hesaplatır).
+    - Chromium'da .hdr.lg-refract eklenince kenarlarda SVG kırılması devreye girer;
+      diğer tarayıcılarda normal buzlu cam kalır.
+  */
+  .hdr__glass {
+    position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    /* En üstte: koyu hero üzerinde neredeyse görünmez, ince bir cam */
+    background: linear-gradient(180deg, rgba(255, 255, 255, .06) 0%, rgba(255, 255, 255, .015) 55%, rgba(255, 255, 255, 0) 100%);
+    -webkit-backdrop-filter: blur(12px) saturate(1.6);
+    backdrop-filter: blur(12px) saturate(1.6);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .14),
+      inset 0 0 0 1px rgba(255, 255, 255, .07);
+    transition: background-color .5s var(--ease-out), box-shadow .5s var(--ease-out);
+  }
+  /* Kenar ışıltısı: pill'in kendi yuvarlaklığını izleyen 1px çerçeve, sol-üst ve sağ-alt daha parlak */
+  .hdr__glass::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+    background: linear-gradient(115deg, rgba(255,255,255,.7) 0%, rgba(255,255,255,.12) 22%, rgba(255,255,255,0) 50%, rgba(255,255,255,.12) 78%, rgba(255,255,255,.5) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: .35; transition: opacity .5s var(--ease-out);
+  }
+  .hdr.lg-refract .hdr__glass {
+    -webkit-backdrop-filter: url(#hdr-liquid) saturate(1.6);
+    backdrop-filter: url(#hdr-liquid) saturate(1.6);
+  }
+
+  /* Kaydırınca: tam liquid glass */
+  .hdr.is-scrolled .hdr__glass, .hdr.is-open .hdr__glass {
+    background-color: rgba(255, 255, 255, .58);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .35) 0%, rgba(255, 255, 255, 0) 60%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .9),
+      inset 0 -1px 0 rgba(255, 255, 255, .35),
+      0 14px 40px -18px rgba(0, 22, 15, .35);
+  }
+  .hdr.is-scrolled .hdr__glass::before, .hdr.is-open .hdr__glass::before { opacity: 1; }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .hdr__glass, .hdr.lg-refract .hdr__glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(0, 37, 27, .96); }
+    .hdr.is-scrolled .hdr__glass, .hdr.is-open .hdr__glass { background-color: #fff; }
+  }
+
+  /* Koyu hero üzerinde açık renkler */
+  .hdr:not(.is-scrolled):not(.is-open) :global(.hdr__logo) { color: #fff; --logo-edu: #34c79a; --mark-leaf: #fff; }
+
+  .hdr__nav ul { display: flex; gap: 2px; padding: 5px; border-radius: 999px; transition: background-color .5s var(--ease-out), box-shadow .5s var(--ease-out); }
+  .hdr__nav a {
+    display: block; padding: 9px 16px; border-radius: 999px;
+    font-family: var(--f-display); font-size: .92rem; font-weight: 600; color: var(--muted); text-decoration: none;
+    transition: color .5s var(--ease-out), background-color .5s var(--ease-out);
+  }
+  .hdr__nav a:hover { color: var(--text); background: var(--ice); }
+  .hdr__nav a[aria-current="page"] { color: var(--navy); background: var(--ice); }
+  .hdr:not(.is-scrolled) .hdr__nav a { color: rgba(255,255,255,.75); }
+  .hdr:not(.is-scrolled) .hdr__nav a:hover { color: #fff; background: rgba(255,255,255,.1); }
+  .hdr:not(.is-scrolled) .hdr__nav a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.14); }
+
+  .hdr__actions { display: flex; align-items: center; gap: 8px; }
+  .hdr__cta { min-height: 48px; padding: 0 22px; font-size: .94rem; }
+
+  .hdr__toggle { display: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); cursor: pointer; transition: background-color .3s; }
+  .hdr.is-scrolled .hdr__toggle, .hdr.is-open .hdr__toggle { background: var(--ice); }
+  .hdr__burger { position: relative; display: block; width: 18px; height: 12px; margin: auto; }
+  .hdr__burger i { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: #fff; transition: transform .45s var(--ease-out), top .45s var(--ease-out), background-color .3s; }
+  .hdr.is-scrolled .hdr__burger i, .hdr.is-open .hdr__burger i { background: var(--text); }
+  .hdr__burger i:first-child { top: 1px; }
+  .hdr__burger i:last-child { top: 9px; }
+  .hdr__toggle[aria-expanded="true"] .hdr__burger i:first-child { top: 5px; transform: rotate(45deg); }
+  .hdr__toggle[aria-expanded="true"] .hdr__burger i:last-child { top: 5px; transform: rotate(-45deg); }
+
+  .sheet {
+    pointer-events: auto;
+    position: fixed; inset: 0; z-index: -1; overflow-y: auto;
+    background: radial-gradient(120% 80% at 100% 0%, #01513d 0%, var(--ink) 60%);
+    clip-path: circle(0% at calc(100% - 48px) 52px);
+    transition: clip-path .7s var(--ease-door);
+  }
+  .sheet.is-open { clip-path: circle(150% at calc(100% - 48px) 52px); }
+  .sheet__nav { display: flex; flex-direction: column; gap: 32px; min-height: 100%; padding: 120px var(--gutter) 40px; }
+  .sheet__nav li { border-bottom: 1px solid rgba(255,255,255,.1); opacity: 0; transform: translateY(18px); transition: opacity .5s var(--ease-out), transform .6s var(--ease-out); transition-delay: calc(var(--i) * 50ms + 150ms); }
+  .sheet.is-open li { opacity: 1; transform: none; }
+  .sheet__nav a:not(.btn) {
+    display: block; padding: 16px 0;
+    font-family: var(--f-display); font-size: clamp(1.6rem, 7vw, 2.4rem); font-weight: 700; letter-spacing: -.03em;
+    text-decoration: none; color: #fff;
+  }
+  .sheet__nav a[aria-current="page"] { color: var(--sky-2); }
+  .sheet__cta { align-self: stretch; margin-top: auto; }
+
+  @media (max-width: 1120px) {
+    .hdr__nav { display: none; }
+    .hdr__toggle { display: grid; place-items: center; }
+  }
+  @media (max-width: 560px) {
+    .hdr { padding-top: 10px; }
+    .hdr__bar { height: 62px; padding-left: 16px; }
+    .hdr__cta { width: 48px; padding: 0; }
+    .hdr__cta span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  }
+</style>
+
+<script>
+  /* ---------- Liquid glass kırılma haritası ----------
+     feDisplacementMap: R kanalı yatay, G kanalı dikey kaydırma; 128 = kaydırma yok.
+     Kenarlara doğru değer değişerek arka planı içe doğru büker (mercek kenarı). */
+  type UAData = { brands: { brand: string }[] };
+  const supportsRefraction = (() => {
+    const brands = (navigator as Navigator & { userAgentData?: UAData }).userAgentData?.brands;
+    return !!brands?.some((b) => /Chromium/i.test(b.brand))
+      && !window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+  })();
+
+  function liquidMap(w: number, h: number) {
+    const e = Math.min(h / 2, 34) / w; // yatay kenar bölgesinin genişliğe oranı
+    const f = (n: number) => n.toFixed(4);
+    // Kenardan içe doğru yumuşak (ease-out) düşüş; ani kırılma çizgisi oluşmaz
+    const stopsX = [[0, 220], [e * 0.25, 190], [e * 0.55, 158], [e, 128], [1 - e, 128], [1 - e * 0.55, 98], [1 - e * 0.25, 66], [1, 36]]
+      .map(([o, v]) => `<stop offset="${f(o)}" stop-color="rgb(${v},0,0)"/>`).join('');
+    const stopsY = [[0, 210], [0.14, 176], [0.32, 146], [0.46, 128], [0.54, 128], [0.68, 110], [0.86, 80], [1, 46]]
+      .map(([o, v]) => `<stop offset="${f(o)}" stop-color="rgb(0,${v},0)"/>`).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs>`
+      + `<linearGradient id="x" x2="1">${stopsX}</linearGradient>`
+      + `<linearGradient id="y" x2="0" y2="1">${stopsY}</linearGradient>`
+      + `</defs><rect width="100%" height="100%" fill="url(#x)"/>`
+      + `<rect width="100%" height="100%" fill="url(#y)" style="mix-blend-mode:screen"/></svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
+  let mapObserver: ResizeObserver | undefined;
+  function initLiquidGlass(header: HTMLElement) {
+    if (!supportsRefraction || mapObserver) return; // header kalıcı: bir kez kurulur
+    const bar = header.querySelector<HTMLElement>('.hdr__bar');
+    const img = header.querySelector<SVGFEImageElement>('[data-liquid-map]');
+    if (!bar || !img) return;
+    let last = '';
+    mapObserver = new ResizeObserver(() => {
+      const w = Math.round(bar.offsetWidth);
+      const h = Math.round(bar.offsetHeight);
+      const key = `${w}x${h}`;
+      if (key === last || !w || !h) return;
+      last = key;
+      img.setAttribute('width', String(w));
+      img.setAttribute('height', String(h));
+      img.setAttribute('href', liquidMap(w, h));
+    });
+    mapObserver.observe(bar);
+    header.classList.add('lg-refract');
+  }
+
+  function initHeader() {
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const menu = document.querySelector<HTMLElement>('[data-menu]');
+    if (!header || !toggle || !menu) return;
+    initLiquidGlass(header);
+
+    // Sayfa geçişinde dinleyiciler temizlenir
+    const ac = new AbortController();
+    const { signal } = ac;
+    document.addEventListener('astro:before-swap', () => { document.documentElement.style.overflow = ''; ac.abort(); }, { once: true });
+
+    // Header sayfalar arasında kalıcı; aktif linki yeni adrese göre güncelle
+    const path = location.pathname.replace(/\/$/, '') || '/';
+    header.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) => {
+      const href = a.getAttribute('href')!;
+      const active = href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+      if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true, signal });
+
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.querySelector('.sr-only')!.textContent = open ? 'Menüyü kapat' : 'Menüyü aç';
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      header.classList.toggle('is-open', open);
+      if (open) {
+        menu.hidden = false;
+        requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
+      } else {
+        menu.classList.remove('is-open');
+        setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 700);
+      }
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'), { signal });
+    menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); }, { signal });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { setOpen(false); toggle.focus(); } }, { signal });
+  }
+  document.addEventListener('astro:page-load', initHeader);
+</script>

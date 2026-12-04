@@ -1,0 +1,55 @@
+/*
+  Rise Me Edu — tema dosyası
+  Renkler ve yazı tipleri yalnızca burada tanımlanır (01.10 · K06).
+  Palet: yeşil tema (eski mavi paletten OKLCH ile kaydırıldı) — #01513D · #0AB085 · #E4F6EE · #FFFFFF
+*/
+:root {
+  /* Renkler */
+  --ink: #00160f;        /* en koyu zemin */
+  --ink-2: #00251b;
+  --navy: #01513d;       /* koyu marka yeşili */
+  --sky: #0ab085;        /* marka yeşili */
+  --sky-2: #47cf9f;
+  --sky-ink: #018867;    /* beyaz zeminde okunabilir yeşil (AA) */
+  --ice: #e4f6ee;        /* açık zemin */
+  --mist: #f1faf6;
+  --paper: #ffffff;
+  --text: #01241a;
+  --line: #d7ebe3;
+  --line-strong: #b4dbcb;
+  --muted: #437362;
+  --on-dark: #ccede0;
+  --on-dark-muted: #7bb6a0;
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --grad-brand: linear-gradient(135deg, #01513d 0%, #008969 55%, #0ec994 100%);
+
+  /* Yazı tipleri */
+  --f-display: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --f-logo: "Montserrat", "Segoe UI", sans-serif;
+
+  /* Yazı ölçeği (akışkan) */
+  --t-xs: 0.78rem;
+  --t-sm: 0.9rem;
+  --t-base: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --t-lg: clamp(1.1rem, 1.04rem + 0.3vw, 1.25rem);
+  --t-xl: clamp(1.3rem, 1.15rem + 0.7vw, 1.75rem);
+  --t-2xl: clamp(1.9rem, 1.4rem + 2vw, 3.2rem);
+  --t-3xl: clamp(2.4rem, 1.6rem + 3.4vw, 4.6rem);
+  --t-hero: clamp(2.6rem, 1.4rem + 4.8vw, 6rem);
+
+  /* Yerleşim */
+  --max: 1440px;
+  --gutter: clamp(16px, 4vw, 56px);
+  --section: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+  --radius: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+
+  /* Hareket */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-door: cubic-bezier(0.65, 0, 0.2, 1);
+  --shadow: 0 1px 2px rgba(0, 22, 15, 0.05), 0 12px 32px -14px rgba(0, 22, 15, 0.16);
+  --shadow-lg: 0 2px 6px rgba(0, 22, 15, 0.04), 0 32px 64px -28px rgba(1, 81, 61, 0.38);
+}

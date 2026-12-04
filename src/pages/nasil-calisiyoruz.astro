@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Steps from '../components/Steps.astro';
+import Values from '../components/Values.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { waLink, waReady } from '../data/site';
+import consult from '../assets/images/consult.jpg';
+
+/* Okula başlamadan önceki takvim — gerçek bir zaman sırası */
+const timeline = [
+  { when: '12 ay önce', title: 'Tanışma ve yol haritası', text: 'Giriş koşullarını netleştirir, dil hazırlığına başlarsınız.' },
+  { when: '9 ay önce', title: 'Dil sınavı ve belgeler', text: 'Sınav tarihi seçilir; diploma, transkript ve tercümeler hazırlanır.' },
+  { when: '6 ay önce', title: 'Başvurular', text: 'Program listesi kesinleşir, başvurular gönderilir.' },
+  { when: '3 ay önce', title: 'Kabul, bloke hesap, vize', text: 'Kabul mektubu gelince vize dosyası ve randevu süreci başlar.' },
+  { when: 'Varış', title: 'İlk haftalar', text: 'Adres kaydı, banka, öğrenci kaydı ve oturum izni.' },
+];
+const gets = ['Kişisel yol haritası ve takvim', 'Belge listesi ve kontrolü', 'Başvuru ve vize dosyası desteği', 'Almanya’daki ilk haftalarda rehberlik'];
+---
+<Base title="Nasıl çalışıyoruz" description="Tanışma görüşmesinden Almanya’daki ilk haftaya kadar altı adımda danışmanlık sürecimiz.">
+  <PageHero
+    eyebrow="Nasıl çalışıyoruz"
+    title="Altı adımda, <span class='accent'>sürprizsiz</span> bir süreç."
+    lead="Her öğrencinin durumu farklı ama yol aynı sırayla ilerler. Hangi adımda ne yapacağınızı, hangi belgenin ne zaman gerektiğini baştan bilirsiniz."
+    image={consult}
+    alt="Bir danışman, öğrenci ve annesiyle masada belgeleri inceliyor."
+  >
+    <a class="btn btn--sky" href={waLink()} target={waReady ? '_blank' : undefined} rel={waReady ? 'noopener' : undefined}><Icon name="whatsapp" /> Tanışma görüşmesi isteyin</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="container flow">
+      <aside class="flow__head">
+        <p class="eyebrow" data-reveal>Adım adım</p>
+        <h2 data-reveal style="--i:1">Her adımda <span class="accent">ne olacağını</span> bilirsiniz.</h2>
+        <p class="lead" data-reveal style="--i:2">Süreç boyunca dosyanızı aynı ekip takip eder; bir adım bitmeden sonrakinin hazırlığı başlar.</p>
+        <div class="gets" data-reveal style="--i:3">
+          <p class="gets__title">Süreç boyunca</p>
+          <ul role="list">
+            {gets.map((g) => <li><Icon name="check" />{g}</li>)}
+          </ul>
+        </div>
+      </aside>
+      <Steps detailed />
+    </div>
+  </section>
+
+  <section class="section panel-dark timeline">
+    <span class="timeline__glow" aria-hidden="true"></span>
+    <div class="container">
+      <div class="section-head section-head--center">
+        <p class="eyebrow eyebrow--dark" data-reveal>Takvim</p>
+        <h2 data-reveal style="--i:1">Ne zaman <span class="grad-text">başlamalı?</span></h2>
+        <p class="lead" data-reveal style="--i:2">Okula başlamak istediğiniz tarihten geriye doğru sayıyoruz. Kış dönemi başvuruları çoğu üniversitede Temmuz ortasında kapanır.</p>
+      </div>
+      <ol class="tl" role="list">
+        {timeline.map((t, i) => (
+          <li class="tl__item" data-reveal style={`--i:${i}`}>
+            <span class="tl__dot" aria-hidden="true"></span>
+            <div class="tl__card">
+              <span class="tl__when">{t.when}</span>
+              <h3>{t.title}</h3>
+              <p>{t.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>Çalışma biçimimiz</p>
+        <h2 data-reveal style="--i:1">Söz <span class="accent">verdiklerimiz.</span></h2>
+      </div>
+      <Values />
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .flow { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(2.5rem, 1rem + 5vw, 7rem); align-items: start; }
+  .flow__head { position: sticky; top: 120px; display: grid; gap: 22px; justify-items: start; }
+  .gets { width: 100%; padding: 24px; border-radius: var(--radius-lg); background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); }
+  .gets__title { font-family: var(--f-display); font-weight: 700; margin-bottom: 12px; }
+  .gets ul { display: grid; gap: 10px; }
+  .gets li { display: flex; gap: 10px; align-items: flex-start; font-size: .97rem; }
+  .gets :global(svg) { width: 18px; height: 18px; flex: none; margin-top: 4px; color: var(--sky); }
+
+  .timeline__glow { position: absolute; left: 50%; bottom: -40%; width: 80%; height: 70%; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(10, 176, 133,.3), transparent); filter: blur(40px); z-index: -1; }
+  .tl { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; padding: 0; }
+  .tl::before { content: ""; position: absolute; left: 2%; right: 2%; top: 9px; height: 2px; background: linear-gradient(90deg, rgba(71, 207, 159,.15), #47cf9f); }
+  .tl__item { position: relative; display: grid; gap: 22px; }
+  .tl__dot { position: relative; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0 0 3px #47cf9f, 0 0 0 6px rgba(71, 207, 159,.12); }
+  .tl__item:last-child .tl__dot { background: #47cf9f; box-shadow: 0 0 0 6px rgba(71, 207, 159,.25), 0 0 24px #47cf9f; }
+  .tl__card {
+    display: grid; align-content: start; gap: 10px; height: 100%; padding: 22px 20px 24px; border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
+    transition: transform .5s var(--ease-out), box-shadow .5s;
+  }
+  .tl__card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px rgba(71, 207, 159,.5), 0 20px 40px -20px rgba(10, 176, 133,.5); }
+  .tl__when { width: fit-content; padding: 4px 10px; border-radius: 999px; background: rgba(71, 207, 159,.14); color: #91dfbd; font-size: .78rem; font-weight: 700; }
+  .tl h3 { font-size: var(--t-lg); line-height: 1.25; }
+  .tl p { color: var(--on-dark-muted); font-size: .95rem; }
+
+  @media (max-width: 1000px) {
+    .flow { grid-template-columns: 1fr; }
+    .flow__head { position: static; }
+    .tl { grid-template-columns: 1fr; gap: 14px; }
+    .tl::before { left: 9px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; background: linear-gradient(180deg, rgba(71, 207, 159,.15), #47cf9f); }
+    .tl__item { grid-template-columns: 20px 1fr; gap: 18px; }
+    .tl__dot { margin-top: 22px; }
+  }
+</style>

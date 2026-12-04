@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="212" height="212" viewBox="0 0 212 212" role="img" aria-labelledby="rme-mark-white-title">
+<title id="rme-mark-white-title">Rise Me Edu</title>
+<defs><linearGradient id="rme-mark-white-leaf" x1="0" y1="59.97" x2="0" y2="171.97" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#26CB9A"/><stop offset="1" stop-color="#11917A"/></linearGradient><linearGradient id="rme-mark-white-frame" x1="0" y1="11.97" x2="0" y2="211.97" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#18AD86"/><stop offset="1" stop-color="#0F8A74"/></linearGradient></defs>
+<path fill="url(#rme-mark-white-leaf)" d="M64 59.4L95.5 71.47L95.5 161.47L64 172.5Z"/>
+<path fill="#FFFFFF" d="M14.5 5.03A5 5 0 0 1 21.15 0.31L130 38.47L65.5 59.97L65.5 171.97L14.5 193.97Z"/>
+<path fill="url(#rme-mark-white-frame)" d="M130 38.47L192.04 14.12A4 4 0 0 1 197.5 17.84L197.5 211.97L130 188.97Z"/>
+</svg>

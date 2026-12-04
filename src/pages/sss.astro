@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { faqs } from '../data/content';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base title="Sık sorulan sorular" description="Almanya’da üniversite, Studienkolleg, bloke hesap, dil şartları ve danışmanlık süreci hakkında sık sorulan sorular.">
+  <PageHero
+    eyebrow="Sık sorulan sorular"
+    title="Sorular ve <span class='accent'>açık</span> cevaplar."
+    lead="Burada olmayan bir sorunuz varsa WhatsApp’tan ya da e-postayla yazın."
+  />
+  <section class="section faqpage">
+    <div class="container narrow">
+      <Faq items={faqs} />
+    </div>
+  </section>
+  <CtaBand title="Sorunuz burada yok mu?" text="Durumunuzu yazın; size özel cevabı birlikte bulalım." />
+  <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+</Base>
+<style>
+  .faqpage { padding-top: clamp(2.5rem, 2rem + 2vw, 4rem); }
+  .narrow { max-width: 900px; }
+</style>
