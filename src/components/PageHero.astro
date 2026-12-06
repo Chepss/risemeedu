@@ -44,7 +44,7 @@ const { eyebrow, title, lead, image, alt = '' } = Astro.props;
   .phero--img .phero__grid { grid-template-columns: 1.1fr .9fr; }
   .phero__text { display: grid; gap: 24px; justify-items: start; }
   .phero h1 { font-size: var(--t-3xl); max-width: 15ch; letter-spacing: -.045em; }
-  .phero h1 :global(.accent) { background: linear-gradient(100deg, #47cf9f, #0ab085 50%, #83ddb7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .phero h1 :global(.accent) { padding-right: .06em; margin-right: -.06em; background: linear-gradient(100deg, #47cf9f, #0ab085 50%, #83ddb7); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .phero__lead { font-size: var(--t-lg); color: var(--on-dark); max-width: 54ch; }
   .phero__slot:empty { display: none; }
   .phero__in { opacity: 0; transform: translateY(20px); animation: ph-in 1s var(--ease-out) both; animation-delay: var(--d); }

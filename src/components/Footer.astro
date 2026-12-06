@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
+import EmailLink from './EmailLink.astro';
 import { site, nav, waLink, waReady } from '../data/site';
 const year = new Date().getFullYear();
 ---
@@ -33,14 +34,14 @@ const year = new Date().getFullYear();
     <div class="ftr__col">
       <h2>İletişim</h2>
       <ul role="list" class="ftr__contact">
-        <li><Icon name="whatsapp" /><a href={waLink()} target={waReady ? '_blank' : undefined} rel={waReady ? 'noopener' : undefined}>{waReady ? 'WhatsApp destek hattı' : 'WhatsApp hattı yakında'}</a></li>
-        <li><Icon name="mail" /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><Icon name="whatsapp" /><a href={waLink()} target={waReady ? '_blank' : undefined} rel={waReady ? 'noopener' : undefined}>{waReady ? site.whatsappDisplay : 'WhatsApp hattı yakında'}</a></li>
+        <li><Icon name="mail" /><EmailLink /></li>
         <li><Icon name="pin" /><span>{site.address.lines.join(', ')}</span></li>
       </ul>
     </div>
   </div>
   <div class="container ftr__bottom">
-    <span>© {year} {site.legalName || 'RiseMe Edu'}</span>
+    <span>© {year} {site.name}</span>
     <span>risemeedu.com</span>
   </div>
 </footer>

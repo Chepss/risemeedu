@@ -22,9 +22,18 @@ const org = {
   '@context': 'https://schema.org',
   '@type': 'EducationalOrganization',
   name: site.name,
+  legalName: site.legalNameFull,
   url: site.url,
   email: site.email,
+  telephone: site.whatsappDisplay,
   description: site.description,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Bahçelievler Mahallesi, Fatih Caddesi No:140/C',
+    addressLocality: 'Merkez',
+    addressRegion: 'Yalova',
+    addressCountry: 'TR',
+  },
   areaServed: ['TR', 'DE'],
   knowsLanguage: ['tr', 'de'],
 };
@@ -64,7 +73,43 @@ const org = {
     <FloatingWhatsApp />
     <script>
       import { initReveal } from '../scripts/reveal';
-      document.addEventListener('astro:page-load', initReveal);
+
+      function decodeCfEmail(hex: string) {
+        const key = parseInt(hex.slice(0, 2), 16);
+        let out = '';
+        for (let i = 2; i < hex.length; i += 2) {
+          out += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ key);
+        }
+        return out;
+      }
+
+      // Cloudflare Email Obfuscation, ClientRouter geçişlerinde kendi dekoderini yeniden çalıştırmaz.
+      function decodeCfEmails() {
+        document.querySelectorAll<HTMLElement>('[data-cfemail]').forEach((el) => {
+          const hex = el.dataset.cfemail;
+          if (!hex) return;
+          const addr = decodeCfEmail(hex);
+          const link = el.closest('a[href*="/cdn-cgi/l/email-protection"]');
+          if (link) {
+            link.setAttribute('href', `mailto:${addr}`);
+            link.textContent = addr;
+          } else {
+            el.replaceWith(document.createTextNode(addr));
+          }
+        });
+        document.querySelectorAll<HTMLAnchorElement>('a[href*="/cdn-cgi/l/email-protection#"]').forEach((a) => {
+          const hash = a.getAttribute('href')?.split('#')[1];
+          if (!hash) return;
+          const addr = decodeCfEmail(hash);
+          a.setAttribute('href', `mailto:${addr}`);
+          if (a.textContent?.includes('[email')) a.textContent = addr;
+        });
+      }
+
+      document.addEventListener('astro:page-load', () => {
+        initReveal();
+        decodeCfEmails();
+      });
     </script>
   </body>
 </html>

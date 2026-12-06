@@ -1,0 +1,13 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  email?: string;
+  subject?: string;
+  class?: string;
+}
+
+const { email = site.email, subject, class: className } = Astro.props;
+const href = subject ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : `mailto:${email}`;
+---
+<Fragment set:html="<!--email_off-->" /><a class={className} href={href}><slot>{email}</slot></a><Fragment set:html="<!--/email_off-->" />

@@ -1,9 +1,11 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://risemeedu.com',
+  adapter: node({ mode: 'standalone' }),
   // İlk sürüm yalnızca Türkçe; Almanca sayfalar ileride /de/ altına eklenecek (05.10 · K03)
   i18n: {
     defaultLocale: 'tr',

@@ -45,7 +45,8 @@ const { detailed = false } = Astro.props;
   .step:last-child :global(.term)::before { background: var(--sky); }
   .step__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .step__num {
-    font-family: var(--f-display); font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem); font-weight: 800; line-height: 1; letter-spacing: -.05em;
+    display: inline-block; padding-right: .12em; padding-bottom: .04em;
+    font-family: var(--f-display); font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem); font-weight: 800; line-height: 1.05; letter-spacing: -.05em;
     background: var(--grad-brand); -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .step:last-child .step__num { background: linear-gradient(120deg, #fff, #47cf9f); -webkit-background-clip: text; background-clip: text; }

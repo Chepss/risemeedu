@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import LogoMark from './LogoMark.astro';
+import EmailLink from './EmailLink.astro';
 import { site, waLink, waReady } from '../data/site';
 interface Props { title?: string; text?: string }
 const {
@@ -26,7 +27,7 @@ const {
           </a>
           {site.formEnabled
             ? <a class="btn btn--glass" href="/on-gorusme">Ön görüşme talebi <Icon name="arrow" class="arrow" /></a>
-            : <a class="btn btn--glass" href={`mailto:${site.email}`}><Icon name="mail" /> E-posta gönderin</a>}
+            : <EmailLink class="btn btn--glass"><Icon name="mail" /> E-posta gönderin</EmailLink>}
         </div>
       </div>
       <div class="cta__mark" aria-hidden="true"><LogoMark tone="light" /></div>

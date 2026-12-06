@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
+import EmailLink from '../components/EmailLink.astro';
 import { site, waLink, waReady } from '../data/site';
 ---
 <Base title="İletişim" description="RiseMe Edu ile WhatsApp, e-posta ya da ofisimiz üzerinden iletişime geçin.">
@@ -18,18 +19,19 @@ import { site, waLink, waReady } from '../data/site';
           <h2>WhatsApp</h2>
           {waReady ? (
             <>
-              <p>Almanya destek hattımıza yazın; sorularınızı Türkçe yanıtlıyoruz.</p>
+              <p>WhatsApp destek hattımıza yazın; sorularınızı hızlıca yanıtlıyoruz.</p>
+              <p class="card__phone">{site.whatsappDisplay}</p>
               <a class="btn btn--light" href={waLink()} target="_blank" rel="noopener">Sohbeti başlat <Icon name="arrow" class="arrow" /></a>
             </>
           ) : (
-            <p>Almanya destek hattımız kuruluyor. Numara çok yakında burada olacak; o zamana kadar e-postayla ulaşabilirsiniz.</p>
+            <p>WhatsApp destek hattımız kuruluyor. Numara çok yakında burada olacak; o zamana kadar e-postayla ulaşabilirsiniz.</p>
           )}
         </li>
         <li class="card" data-reveal style="--i:1">
           <span class="card__icon"><Icon name="mail" /></span>
           <h2>E-posta</h2>
           <p>Belge ve ayrıntılı sorular için.</p>
-          <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+          <EmailLink class="link" />
         </li>
         <li class="card" data-reveal style="--i:2">
           <span class="card__icon"><Icon name="pin" /></span>
@@ -51,6 +53,7 @@ import { site, waLink, waReady } from '../data/site';
   .card__icon :global(svg) { width: 26px; height: 26px; }
   .card--wa { background: var(--navy); color: #fff; box-shadow: none; }
   .card--wa p { color: var(--on-dark); }
+  .card__phone { font-family: var(--f-display); font-weight: 700; font-size: var(--t-lg); color: #fff !important; letter-spacing: -.01em; }
   .card--wa .card__icon { background: rgba(255,255,255,.12); color: #fff; }
   @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
 </style>

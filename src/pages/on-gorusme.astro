@@ -2,11 +2,29 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
+import EmailLink from '../components/EmailLink.astro';
 import { site, waLink, waReady } from '../data/site';
 
-/* Form, KVKK / İYS metinleri hazır olana kadar site.formEnabled = false ile kapalıdır. */
-const situations = ['Lise son sınıftayım', 'Liseden mezunum', "Türkiye’de üniversite okuyorum", 'Üniversiteden mezunum', 'Diğer'];
-const goals = ['Lisans', 'Studienkolleg', 'Yüksek lisans', 'Henüz bilmiyorum'];
+const applicantTypes = [
+  { value: 'Öğrenci', label: 'Öğrenci', hint: 'Kendim için başvuruyorum' },
+  { value: 'Veli / Yasal temsilci', label: 'Veli / Yasal temsilci', hint: 'Çocuğum adına başvuruyorum' },
+];
+
+const situations = [
+  { value: 'Lise son sınıftayım', label: 'Lise son sınıftayım', meta: '12. sınıf / mezuniyet aşaması' },
+  { value: 'Liseden mezunum', label: 'Liseden mezunum', meta: 'Diploma ve sınav sonucu hazır' },
+  { value: "Türkiye’de üniversite okuyorum", label: "Türkiye’de üniversite okuyorum", meta: 'Geçiş veya lisans başvurusu' },
+  { value: 'Üniversiteden mezunum', label: 'Üniversiteden mezunum', meta: 'Yüksek lisans veya ikinci lisans' },
+  { value: 'Diğer', label: 'Diğer', meta: 'Not bölümünde belirtebilirsiniz' },
+];
+
+const goals = [
+  { value: 'Lisans', label: 'Lisans', meta: 'Bachelor' },
+  { value: 'Studienkolleg', label: 'Studienkolleg', meta: 'Üniversite hazırlık' },
+  { value: 'Yüksek lisans', label: 'Yüksek lisans', meta: 'Master' },
+  { value: 'Henüz bilmiyorum', label: 'Henüz bilmiyorum', meta: 'Görüşmede netleştirelim' },
+];
+
 const prep = [
   'Diploma ya da transkript (varsa)',
   'Üniversite sınavı sonucu (varsa)',
@@ -14,48 +32,222 @@ const prep = [
   'İlgilendiğiniz bölümler ve şehirler',
 ];
 ---
-<Base title="Ön görüşme talebi" description="RiseMe Edu ile tanışma görüşmesi planlayın.">
+<Base title="Ön görüşme talebi" description="RiseMe Edu ile ücretsiz ön görüşme ve tanışma görüşmesi planlayın.">
   <PageHero
     eyebrow="Ön görüşme"
     title="Tanışma görüşmesi <span class='accent'>planlayalım</span>."
-    lead="Görüşmede durumunuzu dinliyor, size uygun yolu ve sonraki adımları konuşuyoruz. Velinizle birlikte katılabilirsiniz."
+    lead="Formu doldurun, iş günlerinde en geç 1 iş günü içinde size dönüş yapalım. Görüşmeye velinizle birlikte katılabilirsiniz."
   />
 
   <section class="section og">
     <div class="container og__grid">
-      {site.formEnabled ? (
-        <form class="form" method="post" action="/api/on-gorusme" data-reveal>
-          <div class="field"><label for="f-name">Ad soyad</label><input id="f-name" name="name" autocomplete="name" required /></div>
-          <div class="row">
-            <div class="field"><label for="f-phone">Telefon</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required /></div>
-            <div class="field"><label for="f-email">E-posta</label><input id="f-email" name="email" type="email" autocomplete="email" required /></div>
+      <div class="og__main" data-reveal>
+        <form class="form" id="og-form" method="post" action="/api/on-gorusme" novalidate data-og-form>
+          <div class="form__head">
+            <div class="form__head-top">
+              <span class="form__tag">Ücretsiz · Bağlayıcı değil</span>
+              <span class="form__eta"><Icon name="clock" /> En geç 1 iş günü dönüş</span>
+            </div>
+            <h2>Ön görüşme formu</h2>
+            <p>18 yaşından küçük öğrenciler için başvuru veli veya yasal temsilci ile yürütülür.</p>
           </div>
-          <div class="row">
-            <div class="field"><label for="f-sit">Şu anki durumunuz</label><select id="f-sit" name="situation" required><option value="">Seçin</option>{situations.map((s) => <option>{s}</option>)}</select></div>
-            <div class="field"><label for="f-goal">Hedefiniz</label><select id="f-goal" name="goal" required><option value="">Seçin</option>{goals.map((g) => <option>{g}</option>)}</select></div>
+
+          <!-- 01 · KİM BAŞVURUYOR & İLETİŞİM -->
+          <div class="fgroup">
+            <p class="fgroup__title"><span>01</span> İletişim bilgileri</p>
+
+            <fieldset class="field fieldset">
+              <legend>Başvuran</legend>
+              <div class="seg" role="radiogroup" aria-label="Başvuran türü">
+                {applicantTypes.map((type, idx) => (
+                  <label class="seg__item">
+                    <input type="radio" name="applicantType" value={type.value} checked={idx === 0} />
+                    <span class="seg__box">
+                      <span class="seg__top">
+                        <b>{type.label}</b>
+                        <span class="seg__dot" aria-hidden="true"><Icon name="check" /></span>
+                      </span>
+                      <small>{type.hint}</small>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div class="field" data-field="name">
+              <label for="f-name">Ad soyad</label>
+              <input id="f-name" name="name" autocomplete="name" placeholder="Adınız ve soyadınız" required minlength="2" maxlength="100" />
+            </div>
+
+            <div class="row">
+              <div class="field" data-field="phone">
+                <label for="f-phone">Telefon</label>
+                <input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+90 5XX XXX XX XX" required maxlength="30" />
+              </div>
+              <div class="field" data-field="email">
+                <label for="f-email">E-posta</label>
+                <input id="f-email" name="email" type="email" autocomplete="email" placeholder="ornek@eposta.com" required maxlength="120" />
+              </div>
+            </div>
           </div>
-          <div class="field"><label for="f-msg">Eklemek istedikleriniz <span>(isteğe bağlı)</span></label><textarea id="f-msg" name="message" rows="4"></textarea></div>
-          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <label class="check"><input type="checkbox" name="kvkk" required /> <span><a href="/kvkk">KVKK aydınlatma metnini</a> okudum.</span></label>
-          <button class="btn btn--sky" type="submit">Görüşme talebi gönder <Icon name="arrow" class="arrow" /></button>
+
+          <!-- 02 · AKADEMİK DURUM & HEDEF -->
+          <div class="fgroup">
+            <p class="fgroup__title"><span>02</span> Akademik durumunuz</p>
+
+            <div class="row">
+              <!-- Özel UI Select: Şu anki durumunuz -->
+              <div class="field" data-field="situation">
+                <span class="flabel" id="lbl-sit">Şu anki durumunuz</span>
+                <div class="csel" data-cselect data-name="situation">
+                  <input type="hidden" name="situation" value="" required />
+                  <button
+                    type="button"
+                    class="csel__trigger"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-labelledby="lbl-sit csel-val-sit"
+                    data-cselect-trigger
+                  >
+                    <span class="csel__val is-placeholder" id="csel-val-sit" data-cselect-label>Durumunuzu seçin</span>
+                    <svg class="csel__chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m5.5 7.5 4.5 4.5 4.5-4.5" />
+                    </svg>
+                  </button>
+                  <ul class="csel__menu" role="listbox" aria-labelledby="lbl-sit" tabindex="-1" hidden data-cselect-menu>
+                    {situations.map((s) => (
+                      <li class="csel__opt" role="option" aria-selected="false" data-value={s.value} data-label={s.label}>
+                        <span class="csel__opt-text">
+                          <b>{s.label}</b>
+                          <small>{s.meta}</small>
+                        </span>
+                        <span class="csel__check" aria-hidden="true"><Icon name="check" /></span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Özel UI Select: Hedefiniz -->
+              <div class="field" data-field="goal">
+                <span class="flabel" id="lbl-goal">Hedefiniz</span>
+                <div class="csel" data-cselect data-name="goal">
+                  <input type="hidden" name="goal" value="" required />
+                  <button
+                    type="button"
+                    class="csel__trigger"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-labelledby="lbl-goal csel-val-goal"
+                    data-cselect-trigger
+                  >
+                    <span class="csel__val is-placeholder" id="csel-val-goal" data-cselect-label>Hedefinizi seçin</span>
+                    <svg class="csel__chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m5.5 7.5 4.5 4.5 4.5-4.5" />
+                    </svg>
+                  </button>
+                  <ul class="csel__menu" role="listbox" aria-labelledby="lbl-goal" tabindex="-1" hidden data-cselect-menu>
+                    {goals.map((g) => (
+                      <li class="csel__opt" role="option" aria-selected="false" data-value={g.value} data-label={g.label}>
+                        <span class="csel__opt-text">
+                          <b>{g.label}</b>
+                          <small>{g.meta}</small>
+                        </span>
+                        <span class="csel__check" aria-hidden="true"><Icon name="check" /></span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field__row">
+                <label for="f-msg">Eklemek istedikleriniz <span>(isteğe bağlı)</span></label>
+                <span class="field__count" data-msg-count>0 / 1500</span>
+              </div>
+              <textarea id="f-msg" name="message" rows="4" maxlength="1500" placeholder="Hedeflediğiniz bölüm, dil seviyeniz ya da görüşme için uygun olduğunuz saatler..."></textarea>
+            </div>
+          </div>
+
+          <!-- Pasif bot koruması (kullanıcı arayüzünde görünmez) -->
+          <div class="hp" aria-hidden="true">
+            <label for="f-website">Web sitesi</label>
+            <input id="f-website" type="text" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+          <input type="hidden" name="challengeToken" value="" data-challenge-token />
+          <div class="turnstile-passive" data-turnstile-slot hidden></div>
+
+          <!-- ONAYLAR -->
+          <div class="checks">
+            <label class="cbox" data-field="kvkk">
+              <input type="checkbox" name="kvkk" required />
+              <span class="cbox__tick" aria-hidden="true"><Icon name="check" /></span>
+              <span class="cbox__text"><a href="/kvkk#aydinlatma" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>’ni okudum ve anladım.</span>
+            </label>
+            <label class="cbox cbox--opt">
+              <input type="checkbox" name="iys" />
+              <span class="cbox__tick" aria-hidden="true"><Icon name="check" /></span>
+              <span class="cbox__text"><a href="/kvkk#iys" target="_blank" rel="noopener">Ticari Elektronik İleti Bilgilendirmesi</a> kapsamında bilgilendirme ve etkinlik duyuruları almak istiyorum. <em>(İsteğe bağlı)</em></span>
+            </label>
+          </div>
+
+          <div class="form__alert" role="alert" aria-live="polite" hidden data-form-error></div>
+
+          <div class="form__footer">
+            <button class="btn btn--sky form__submit" type="submit" data-form-submit>
+              <span data-submit-label>Görüşme talebi gönder</span>
+              <Icon name="arrow" class="arrow" />
+            </button>
+            <p class="form__privacy"><Icon name="shield" /> Bilgileriniz yalnızca kendi sunucumuzda işlenir.</p>
+          </div>
         </form>
-      ) : (
-        <div class="soon" data-reveal>
-          <span class="soon__badge"><Icon name="clock" /> Form yakında açılıyor</span>
-          <h2>Şimdilik bize doğrudan yazın.</h2>
-          <p>Ön görüşme formunu kişisel verilerin korunması metinleri tamamlandığında açacağız. O zamana kadar WhatsApp ya da e-posta üzerinden görüşme planlayabilirsiniz.</p>
-          <div class="soon__actions">
-            <a class="btn btn--sky" href={waLink('Merhaba, tanışma görüşmesi planlamak istiyorum.')} target={waReady ? '_blank' : undefined} rel={waReady ? 'noopener' : undefined}><Icon name="whatsapp" /> WhatsApp’tan yazın</a>
-            <a class="btn btn--ghost" href={`mailto:${site.email}?subject=${encodeURIComponent('Tanışma görüşmesi')}`}><Icon name="mail" /> E-posta gönderin</a>
+
+        <div class="done" hidden data-form-success tabindex="-1">
+          <span class="done__icon" aria-hidden="true"><Icon name="check" /></span>
+          <p class="done__eyebrow">Talep alındı</p>
+          <h2>Ön görüşme talebiniz bize ulaştı.</h2>
+          <p>İş günlerinde en geç <strong>1 iş günü</strong> içinde paylaştığınız iletişim bilgileri üzerinden sizinle iletişime geçeceğiz.</p>
+          <p class="done__ref">Kayıt numaranız: <strong data-form-ref></strong></p>
+          <div class="done__actions">
+            <a class="btn btn--sky" href={waLink('Merhaba, web sitesinden ön görüşme talebi oluşturdum.')} target={waReady ? '_blank' : undefined} rel={waReady ? 'noopener' : undefined}>
+              <Icon name="whatsapp" /> WhatsApp’tan yazın
+            </a>
+            <button type="button" class="btn btn--ghost" data-form-reset>Yeni talep oluştur</button>
           </div>
         </div>
-      )}
-      <aside class="prep" data-reveal style="--i:1">
-        <h2>Görüşmeye hazırlık</h2>
-        <p>Şunlar elinizdeyse görüşme daha verimli geçer. Hiçbiri zorunlu değil.</p>
-        <ul role="list">
-          {prep.map((p) => <li><Icon name="check" />{p}</li>)}
-        </ul>
+      </div>
+
+      <aside class="side" data-reveal style="--i:1">
+        <div class="prep">
+          <h2>Görüşmeye hazırlık</h2>
+          <p>Şunlar elinizdeyse görüşme daha verimli geçer. Hiçbiri zorunlu değil.</p>
+          <ul role="list">
+            {prep.map((p) => <li><span class="prep__ic"><Icon name="check" /></span><span>{p}</span></li>)}
+          </ul>
+        </div>
+
+        <div class="direct">
+          <p class="direct__eyebrow">Doğrudan ulaşın</p>
+          <h3>Hemen yazmak isterseniz</h3>
+          <p>WhatsApp ya da e-posta üzerinden de görüşme planlayabilirsiniz.</p>
+          <ul role="list" class="direct__list">
+            <li>
+              <a class="direct__item" href={waLink('Merhaba, tanışma görüşmesi planlamak istiyorum.')} target={waReady ? '_blank' : undefined} rel={waReady ? 'noopener' : undefined}>
+                <span class="direct__ic"><Icon name="whatsapp" /></span>
+                <span><b>WhatsApp</b><small>{site.whatsappDisplay}</small></span>
+                <Icon name="arrow" class="direct__arr" />
+              </a>
+            </li>
+            <li>
+              <EmailLink class="direct__item" subject="Tanışma görüşmesi">
+                <span class="direct__ic"><Icon name="mail" /></span>
+                <span><b>E-posta</b><small>{site.email}</small></span>
+                <Icon name="arrow" class="direct__arr" />
+              </EmailLink>
+            </li>
+          </ul>
+        </div>
       </aside>
     </div>
   </section>
@@ -63,35 +255,597 @@ const prep = [
 
 <style>
   .og { padding-top: clamp(2.5rem, 2rem + 2vw, 4rem); }
-  .og__grid { display: grid; grid-template-columns: 1.3fr .7fr; gap: 24px; align-items: start; }
-  .soon, .form, .prep { padding: clamp(1.6rem, 1rem + 2vw, 2.8rem); border-radius: var(--radius-lg); }
-  .soon { display: grid; gap: 18px; justify-items: start; background: var(--ink); color: #fff; }
-  .soon h2 { font-size: var(--t-2xl); }
-  .soon p { color: var(--on-dark); max-width: 52ch; }
-  .soon__badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.1); font-family: var(--f-display); font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: #9be0c3; }
-  .soon__badge :global(svg) { width: 16px; height: 16px; }
-  .soon__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-  .soon .btn--ghost { --fg: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
-  .soon .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px #fff; }
+  .og__grid { display: grid; grid-template-columns: 1.28fr .72fr; gap: 26px; align-items: start; }
 
+  .form, .done, .prep { padding: clamp(1.6rem, 1.1rem + 2vw, 2.75rem); border-radius: var(--radius-lg); }
+  .direct { padding: clamp(1.4rem, 1rem + 1.4vw, 2.1rem); border-radius: var(--radius-lg); }
+
+  /* ---------- Form kartı ---------- */
+  .form {
+    display: grid; gap: 28px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+  }
+  .form__head { display: grid; gap: 10px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .form__head-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .form__tag {
+    display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px;
+    background: var(--ice); color: var(--navy); font-family: var(--f-display); font-size: .76rem; font-weight: 700;
+  }
+  .form__eta {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: .84rem; font-weight: 600; color: var(--muted);
+  }
+  .form__eta :global(svg) { width: 15px; height: 15px; color: var(--sky-ink); }
+  .form__head h2 { font-size: var(--t-2xl); }
+  .form__head p { color: var(--muted); font-size: .95rem; }
+
+  /* ---------- Bölüm grupları ---------- */
+  .fgroup { display: grid; gap: 18px; }
+  .fgroup + .fgroup { padding-top: 24px; border-top: 1px solid var(--line); }
+  .fgroup__title {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--f-display); font-size: .9rem; font-weight: 700; color: var(--navy); letter-spacing: -.01em;
+  }
+  .fgroup__title span {
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
+    background: var(--ice); color: var(--sky-ink); font-size: .74rem; font-weight: 800;
+  }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field { display: grid; gap: 7px; align-content: start; }
+  .field__row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .field__count { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .fieldset { border: 0; padding: 0; margin: 0; }
+  .field label, .fieldset legend, .flabel { font-weight: 600; font-size: .9rem; color: var(--text); padding: 0; }
+  .field label span { font-weight: 400; color: var(--muted); }
+
+  .field input:not([type="radio"]):not([type="checkbox"]),
+  .field textarea {
+    width: 100%; padding: 13px 15px; border: 1.5px solid var(--line); border-radius: 14px;
+    background: var(--mist); color: var(--text); font-size: .97rem;
+    transition: border-color .2s, background-color .2s, box-shadow .2s;
+  }
+  .field input::placeholder, .field textarea::placeholder { color: #759d8e; }
+  .field input:not([type="radio"]):not([type="checkbox"]):hover,
+  .field textarea:hover { border-color: var(--line-strong); background: #f8fcfa; }
+  .field input:not([type="radio"]):not([type="checkbox"]):focus,
+  .field textarea:focus {
+    outline: none; background: #fff; border-color: var(--sky);
+    box-shadow: 0 0 0 4px rgba(10, 176, 133, .14);
+  }
+  .field textarea { resize: vertical; min-height: 112px; line-height: 1.55; }
+
+  .field.is-invalid input,
+  .field.is-invalid .csel__trigger {
+    border-color: #d94a38; background: #fff8f7;
+    box-shadow: 0 0 0 3px rgba(217, 74, 56, .12);
+  }
+
+  /* ---------- Başvuran kart seçici ---------- */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 2px; }
+  .seg__item { position: relative; cursor: pointer; }
+  .seg__item input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg__box {
+    display: grid; gap: 3px; padding: 14px 16px; border-radius: 14px;
+    border: 1.5px solid var(--line); background: var(--mist);
+    transition: border-color .2s, background-color .2s, box-shadow .2s, transform .2s;
+  }
+  .seg__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .seg__box b { font-family: var(--f-display); font-size: .95rem; font-weight: 700; color: var(--text); }
+  .seg__box small { font-size: .82rem; color: var(--muted); }
+  .seg__dot {
+    display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid var(--line-strong); background: #fff; color: transparent;
+    transition: border-color .2s, background-color .2s, color .2s;
+  }
+  .seg__dot :global(svg) { width: 12px; height: 12px; }
+  .seg__item:hover .seg__box { border-color: var(--line-strong); background: #f8fcfa; }
+  .seg__item input:checked + .seg__box {
+    border-color: var(--sky); background: #fff;
+    box-shadow: 0 8px 22px -12px rgba(1, 81, 61, .35), 0 0 0 3px rgba(10, 176, 133, .14);
+  }
+  .seg__item input:checked + .seg__box .seg__dot { border-color: var(--sky); background: var(--sky); color: #fff; }
+  .seg__item input:focus-visible + .seg__box { outline: 2.5px solid var(--sky); outline-offset: 2px; }
+
+  /* ---------- Özel UI Select ---------- */
+  .csel { position: relative; }
+  .csel__trigger {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 14px 13px 15px; border: 1.5px solid var(--line); border-radius: 14px;
+    background: var(--mist); color: var(--text); font-size: .97rem; text-align: left; cursor: pointer;
+    transition: border-color .2s, background-color .2s, box-shadow .2s;
+  }
+  .csel__trigger:hover { border-color: var(--line-strong); background: #f8fcfa; }
+  .csel.is-open .csel__trigger,
+  .csel__trigger:focus-visible {
+    outline: none; background: #fff; border-color: var(--sky);
+    box-shadow: 0 0 0 4px rgba(10, 176, 133, .14);
+  }
+  .csel__val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .csel__val.is-placeholder { color: #759d8e; font-weight: 400; }
+  .csel__chev { width: 18px; height: 18px; flex: none; color: var(--muted); transition: transform .28s var(--ease-out), color .2s; }
+  .csel.is-open .csel__chev { transform: rotate(180deg); color: var(--sky-ink); }
+
+  .csel__menu {
+    position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 30;
+    list-style: none; margin: 0; padding: 6px; border-radius: 16px;
+    background: #fff; box-shadow: inset 0 0 0 1px var(--line-strong), 0 22px 48px -18px rgba(0, 22, 15, .28);
+    display: grid; gap: 2px;
+    transform-origin: top center;
+    animation: csel-in .2s var(--ease-out) both;
+  }
+  .csel__menu[hidden] { display: none; }
+  @keyframes csel-in {
+    from { opacity: 0; transform: translateY(-6px) scale(.98); }
+    to { opacity: 1; transform: none; }
+  }
+  .csel__opt {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 12px; border-radius: 11px; cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .csel__opt-text { display: grid; gap: 1px; }
+  .csel__opt-text b { font-size: .93rem; font-weight: 600; color: var(--text); }
+  .csel__opt-text small { font-size: .78rem; color: var(--muted); }
+  .csel__check { display: grid; place-items: center; width: 20px; height: 20px; flex: none; color: var(--sky-ink); opacity: 0; transform: scale(.8); transition: opacity .15s, transform .2s var(--ease-out); }
+  .csel__check :global(svg) { width: 16px; height: 16px; }
+  .csel__opt:hover, .csel__opt.is-active { background: var(--mist); }
+  .csel__opt[aria-selected="true"] { background: var(--ice); }
+  .csel__opt[aria-selected="true"] b { color: var(--navy); }
+  .csel__opt[aria-selected="true"] .csel__check { opacity: 1; transform: none; }
+
+  /* ---------- Pasif gizli alanlar ---------- */
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .turnstile-passive:not([hidden]) { min-height: 0; }
+
+  /* ---------- Özel onay kutuları ---------- */
+  .checks { display: grid; gap: 12px; padding-top: 4px; }
+  .cbox { position: relative; display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; cursor: pointer; }
+  .cbox input { position: absolute; opacity: 0; width: 22px; height: 22px; margin: 0; cursor: pointer; }
+  .cbox__tick {
+    display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px;
+    border: 1.5px solid var(--line-strong); background: var(--mist); color: transparent;
+    transition: border-color .2s, background-color .2s, color .2s, box-shadow .2s;
+  }
+  .cbox__tick :global(svg) { width: 13px; height: 13px; }
+  .cbox:hover .cbox__tick { border-color: var(--sky); }
+  .cbox input:checked + .cbox__tick { border-color: var(--sky); background: var(--sky); color: #fff; }
+  .cbox input:focus-visible + .cbox__tick { box-shadow: 0 0 0 4px rgba(10, 176, 133, .2); }
+  .cbox.is-invalid .cbox__tick { border-color: #d94a38; background: #fff8f7; }
+  .cbox__text { font-size: .92rem; line-height: 1.5; color: var(--text); }
+  .cbox--opt .cbox__text { color: var(--muted); }
+  .cbox__text em { font-style: normal; color: var(--muted); }
+  .cbox__text a { color: var(--sky-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+  .form__alert {
+    padding: 13px 16px; border-radius: 14px;
+    background: #fff4f2; border: 1px solid #f4c2ba; color: #9c2419; font-size: .92rem; font-weight: 500;
+  }
+
+  .form__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; padding-top: 4px; }
+  .form__submit[disabled] { opacity: .68; cursor: wait; transform: none; }
+  .form__privacy { display: inline-flex; align-items: center; gap: 7px; font-size: .83rem; color: var(--muted); }
+  .form__privacy :global(svg) { width: 16px; height: 16px; color: var(--sky-ink); flex: none; }
+
+  /* ---------- Başarı ekranı ---------- */
+  .done {
+    display: grid; gap: 16px; justify-items: start;
+    background: radial-gradient(100% 130% at 100% 0%, #01513d 0%, var(--ink) 65%); color: #fff;
+  }
+  .done[hidden], .form[hidden] { display: none; }
+  .done__icon {
+    display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px;
+    background: var(--grad-brand); color: #fff; box-shadow: 0 12px 24px -10px rgba(10, 176, 133, .7);
+  }
+  .done__icon :global(svg) { width: 26px; height: 26px; }
+  .done__eyebrow { font-family: var(--f-display); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #65d3a9; }
+  .done h2 { font-size: var(--t-2xl); }
+  .done p { color: var(--on-dark); max-width: 50ch; }
+  .done__ref {
+    padding: 10px 16px; border-radius: 12px;
+    background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+    font-size: .95rem;
+  }
+  .done__ref strong { color: #fff; font-family: var(--f-display); letter-spacing: .04em; }
+  .done__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+  .done .btn--ghost { --fg: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35); }
+  .done .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px #fff; }
+
+  /* ---------- Sağ sütun ---------- */
+  .side { display: grid; gap: 18px; position: sticky; top: 112px; }
   .prep { display: grid; gap: 14px; background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); }
   .prep h2 { font-size: var(--t-xl); }
-  .prep p { color: var(--muted); }
-  .prep ul { display: grid; gap: 10px; }
-  .prep li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
-  .prep :global(svg) { width: 20px; height: 20px; margin-top: 2px; color: var(--sky-ink); }
+  .prep p { color: var(--muted); font-size: .95rem; }
+  .prep ul { display: grid; gap: 11px; margin-top: 2px; }
+  .prep li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font-size: .95rem; }
+  .prep__ic { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #fff; color: var(--sky-ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .prep__ic :global(svg) { width: 14px; height: 14px; }
 
-  .form { display: grid; gap: 18px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .field { display: grid; gap: 6px; }
-  .field label { font-weight: 600; font-size: .95rem; }
-  .field label span { font-weight: 400; color: var(--muted); }
-  .field input, .field select, .field textarea { width: 100%; padding: 13px 14px; border: 1.5px solid var(--line-strong); border-radius: 10px; background: #fff; transition: border-color .2s, box-shadow .2s; }
-  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 4px rgba(10, 176, 133,.15); }
-  .hp { position: absolute; left: -9999px; }
-  .check { display: flex; gap: 10px; align-items: flex-start; font-size: .95rem; }
-  .check input { margin-top: 5px; accent-color: var(--sky); }
+  .direct {
+    display: grid; gap: 10px; color: #fff;
+    background: radial-gradient(120% 130% at 100% 0%, #01513d 0%, var(--ink) 70%);
+  }
+  .direct__eyebrow { font-family: var(--f-display); font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #65d3a9; }
+  .direct h3 { font-size: var(--t-lg); }
+  .direct p { color: var(--on-dark-muted); font-size: .92rem; }
+  .direct__list { display: grid; gap: 10px; margin-top: 8px; }
+  .direct__list :global(.direct__item) {
+    display: grid; grid-template-columns: 36px 1fr 16px; gap: 11px; align-items: center;
+    padding: 11px 13px; border-radius: 14px; text-decoration: none; color: #fff;
+    background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+    transition: background-color .2s, transform .25s var(--ease-out);
+  }
+  .direct__list :global(.direct__item:hover) { background: rgba(255, 255, 255, .13); transform: translateY(-2px); }
+  .direct__list :global(.direct__ic) { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: rgba(10, 176, 133, .22); color: #65d3a9; }
+  .direct__list :global(.direct__ic svg) { width: 18px; height: 18px; }
+  .direct__list :global(.direct__item > span:nth-child(2)) { display: grid; line-height: 1.3; min-width: 0; }
+  .direct__list :global(.direct__item b) { font-family: var(--f-display); font-size: .78rem; font-weight: 700; color: var(--on-dark-muted); }
+  .direct__list :global(.direct__item small) { font-size: .88rem; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .direct__list :global(.direct__arr) { width: 16px; height: 16px; flex: none; color: var(--on-dark-muted); transition: transform .25s var(--ease-out), color .2s; }
+  .direct__list :global(.direct__item:hover .direct__arr) { transform: translateX(3px); color: #fff; }
 
-  @media (max-width: 900px) { .og__grid, .row { grid-template-columns: 1fr; } }
-  @media (max-width: 480px) { .soon__actions .btn { width: 100%; } }
+  @media (max-width: 980px) {
+    .og__grid { grid-template-columns: 1fr; }
+    .side { position: static; }
+  }
+  @media (max-width: 620px) {
+    .row, .seg { grid-template-columns: 1fr; }
+    .form__submit, .done__actions .btn { width: 100%; }
+  }
 </style>
+
+<script>
+  declare global {
+    interface Window {
+      turnstile?: {
+        render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+        reset: (id?: string) => void;
+        remove: (id?: string) => void;
+      };
+    }
+  }
+
+  function hasZeroBits(bytes: Uint8Array, bits: number): boolean {
+    const full = Math.floor(bits / 8);
+    const rem = bits % 8;
+    for (let i = 0; i < full; i++) if (bytes[i] !== 0) return false;
+    if (rem > 0 && (bytes[full] & (0xff << (8 - rem))) !== 0) return false;
+    return true;
+  }
+
+  async function solvePow(nonce: string, difficulty: number): Promise<string> {
+    const enc = new TextEncoder();
+    for (let i = 0; i < 2_000_000; i++) {
+      const candidate = i.toString(36);
+      const hash = await crypto.subtle.digest('SHA-256', enc.encode(`${nonce}:${candidate}`));
+      if (hasZeroBits(new Uint8Array(hash), difficulty)) return candidate;
+    }
+    return '';
+  }
+
+  function loadTurnstileScript(): Promise<void> {
+    if (window.turnstile) return Promise.resolve();
+    const existing = document.querySelector<HTMLScriptElement>('script[data-cf-turnstile]');
+    if (existing) {
+      return new Promise((resolve, reject) => {
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error('Turnstile yüklenemedi')), { once: true });
+      });
+    }
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.defer = true;
+      s.dataset.cfTurnstile = '1';
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Turnstile yüklenemedi'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function initCustomSelects(root: HTMLElement, signal: AbortSignal) {
+    const selects = Array.from(root.querySelectorAll<HTMLElement>('[data-cselect]'));
+    const closeAll = (except?: HTMLElement) => {
+      selects.forEach((sel) => {
+        if (sel === except) return;
+        sel.classList.remove('is-open');
+        sel.querySelector<HTMLButtonElement>('[data-cselect-trigger]')?.setAttribute('aria-expanded', 'false');
+        const menu = sel.querySelector<HTMLElement>('[data-cselect-menu]');
+        if (menu) menu.hidden = true;
+      });
+    };
+
+    selects.forEach((sel) => {
+      const hiddenInput = sel.querySelector<HTMLInputElement>('input[type="hidden"]')!;
+      const trigger = sel.querySelector<HTMLButtonElement>('[data-cselect-trigger]')!;
+      const labelEl = sel.querySelector<HTMLElement>('[data-cselect-label]')!;
+      const menu = sel.querySelector<HTMLElement>('[data-cselect-menu]')!;
+      const options = Array.from(menu.querySelectorAll<HTMLLIElement>('[role="option"]'));
+      const placeholder = labelEl.textContent || 'Seçin';
+      let activeIdx = -1;
+
+      const setActive = (idx: number) => {
+        options.forEach((o, i) => o.classList.toggle('is-active', i === idx));
+        activeIdx = idx;
+      };
+
+      const openMenu = () => {
+        closeAll(sel);
+        sel.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        menu.hidden = false;
+        const selectedIdx = options.findIndex((o) => o.getAttribute('aria-selected') === 'true');
+        setActive(selectedIdx >= 0 ? selectedIdx : 0);
+      };
+
+      const closeMenu = (refocus = false) => {
+        sel.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        menu.hidden = true;
+        if (refocus) trigger.focus();
+      };
+
+      const pickOption = (opt: HTMLLIElement) => {
+        const val = opt.dataset.value || '';
+        const lbl = opt.dataset.label || val;
+        hiddenInput.value = val;
+        labelEl.textContent = lbl;
+        labelEl.classList.remove('is-placeholder');
+        options.forEach((o) => o.setAttribute('aria-selected', String(o === opt)));
+        sel.closest('.field')?.classList.remove('is-invalid');
+        closeMenu(true);
+      };
+
+      trigger.addEventListener('click', () => {
+        if (sel.classList.contains('is-open')) closeMenu();
+        else openMenu();
+      }, { signal });
+
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!sel.classList.contains('is-open')) {
+            openMenu();
+            return;
+          }
+          const delta = e.key === 'ArrowDown' ? 1 : -1;
+          setActive((activeIdx + delta + options.length) % options.length);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          if (sel.classList.contains('is-open') && activeIdx >= 0) {
+            e.preventDefault();
+            pickOption(options[activeIdx]);
+          }
+        } else if (e.key === 'Escape' && sel.classList.contains('is-open')) {
+          e.preventDefault();
+          closeMenu(true);
+        }
+      }, { signal });
+
+      options.forEach((opt, idx) => {
+        opt.addEventListener('mouseenter', () => setActive(idx), { signal });
+        opt.addEventListener('click', () => pickOption(opt), { signal });
+      });
+
+      sel.addEventListener('cselect:reset', () => {
+        hiddenInput.value = '';
+        labelEl.textContent = placeholder;
+        labelEl.classList.add('is-placeholder');
+        options.forEach((o) => o.setAttribute('aria-selected', 'false'));
+        closeMenu();
+      }, { signal });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!(e.target as HTMLElement).closest('[data-cselect]')) closeAll();
+    }, { signal });
+  }
+
+  function initConsultationForm() {
+    const form = document.querySelector<HTMLFormElement>('[data-og-form]');
+    if (!form) return;
+
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    initCustomSelects(form, signal);
+
+    const tokenInput = form.querySelector<HTMLInputElement>('[data-challenge-token]')!;
+    const turnstileSlot = form.querySelector<HTMLElement>('[data-turnstile-slot]')!;
+    const errorBox = form.querySelector<HTMLElement>('[data-form-error]')!;
+    const submitBtn = form.querySelector<HTMLButtonElement>('[data-form-submit]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const successBox = document.querySelector<HTMLElement>('[data-form-success]')!;
+    const refEl = document.querySelector<HTMLElement>('[data-form-ref]')!;
+    const resetBtn = document.querySelector<HTMLButtonElement>('[data-form-reset]');
+    const msgInput = form.querySelector<HTMLTextAreaElement>('#f-msg');
+    const msgCount = form.querySelector<HTMLElement>('[data-msg-count]');
+
+    let turnstileWidgetId: string | null = null;
+    let turnstileToken = '';
+    let usingTurnstile = false;
+    let challengeNonce = '';
+    let challengeDiff = 14;
+    let powPromise: Promise<string> | null = null;
+
+    if (msgInput && msgCount) {
+      const updateCount = () => { msgCount.textContent = `${msgInput.value.length} / 1500`; };
+      msgInput.addEventListener('input', updateCount, { signal });
+      updateCount();
+    }
+
+    form.querySelectorAll('input, textarea').forEach((el) => {
+      el.addEventListener('input', () => {
+        el.closest('[data-field]')?.classList.remove('is-invalid');
+      }, { signal });
+      el.addEventListener('change', () => {
+        el.closest('[data-field]')?.classList.remove('is-invalid');
+      }, { signal });
+    });
+
+    const showError = (msg: string) => {
+      errorBox.textContent = msg;
+      errorBox.hidden = false;
+    };
+    const clearError = () => {
+      errorBox.textContent = '';
+      errorBox.hidden = true;
+    };
+
+    async function fetchChallenge() {
+      try {
+        const res = await fetch('/api/form-challenge', { cache: 'no-store', signal });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          token: string;
+          nonce: string;
+          difficulty: number;
+          turnstileSiteKey: string | null;
+        };
+        tokenInput.value = data.token;
+        challengeNonce = data.nonce;
+        challengeDiff = data.difficulty;
+        powPromise = solvePow(challengeNonce, challengeDiff);
+
+        if (data.turnstileSiteKey) {
+          usingTurnstile = true;
+          turnstileSlot.hidden = false;
+          try {
+            await loadTurnstileScript();
+            if (turnstileWidgetId && window.turnstile) {
+              window.turnstile.reset(turnstileWidgetId);
+            } else if (window.turnstile) {
+              turnstileSlot.innerHTML = '';
+              turnstileWidgetId = window.turnstile.render(turnstileSlot, {
+                sitekey: data.turnstileSiteKey,
+                language: 'tr',
+                theme: 'light',
+                appearance: 'interaction-only',
+                callback: (tok: string) => {
+                  turnstileToken = tok;
+                },
+                'expired-callback': () => {
+                  turnstileToken = '';
+                },
+              });
+            }
+          } catch {
+            usingTurnstile = false;
+          }
+        }
+      } catch {
+        // Ağ geçici olarak başarısızsa gönderim sırasında tekrar alınır
+      }
+    }
+
+    resetBtn?.addEventListener('click', () => {
+      form.reset();
+      form.querySelectorAll('[data-cselect]').forEach((el) => el.dispatchEvent(new CustomEvent('cselect:reset')));
+      form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+      if (msgCount) msgCount.textContent = '0 / 1500';
+      clearError();
+      successBox.hidden = true;
+      form.hidden = false;
+      turnstileToken = '';
+      fetchChallenge();
+    }, { signal });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+      form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+
+      const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const situation = String(fd.get('situation') || '').trim();
+      const goal = String(fd.get('goal') || '').trim();
+      const kvkk = fd.get('kvkk') === 'on';
+
+      const invalid: string[] = [];
+      if (name.length < 2) invalid.push('name');
+      if (phone.replace(/\D/g, '').length < 10) invalid.push('phone');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) invalid.push('email');
+      if (!situation) invalid.push('situation');
+      if (!goal) invalid.push('goal');
+      if (!kvkk) invalid.push('kvkk');
+
+      if (invalid.length > 0) {
+        invalid.forEach((key) => form.querySelector(`[data-field="${key}"]`)?.classList.add('is-invalid'));
+        const firstEl = form.querySelector<HTMLElement>(`[data-field="${invalid[0]}"] input, [data-field="${invalid[0]}"] button`);
+        firstEl?.focus();
+        showError('Lütfen işaretli zorunlu alanları eksiksiz ve geçerli biçimde doldurun.');
+        return;
+      }
+
+      if (usingTurnstile && !turnstileToken) {
+        showError('Güvenlik doğrulaması bekleniyor. Lütfen birkaç saniye sonra tekrar deneyin.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitLabel.textContent = 'Gönderiliyor…';
+
+      try {
+        if (!tokenInput.value) await fetchChallenge();
+        const powSolution = powPromise ? await powPromise : await solvePow(challengeNonce, challengeDiff);
+
+        const payload: Record<string, unknown> = {
+          applicantType: fd.get('applicantType'),
+          name,
+          phone,
+          email,
+          situation,
+          goal,
+          message: fd.get('message'),
+          website: fd.get('website'),
+          challengeToken: tokenInput.value,
+          powSolution,
+          kvkk,
+          iys: fd.get('iys') === 'on',
+          turnstileToken,
+        };
+
+        const res = await fetch('/api/on-gorusme', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal,
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; referenceId?: string };
+
+        if (!res.ok || !data.ok) {
+          showError(data.error || 'Talep gönderilemedi. Lütfen tekrar deneyin.');
+          if (res.status === 400 || res.status === 409 || res.status === 429) {
+            fetchChallenge();
+          }
+          return;
+        }
+
+        refEl.textContent = data.referenceId || 'RM-OK';
+        form.hidden = true;
+        successBox.hidden = false;
+        successBox.focus();
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        showError('Bağlantı hatası oluştu. İnternet bağlantınızı kontrol edip tekrar deneyin.');
+      } finally {
+        submitBtn.disabled = false;
+        submitLabel.textContent = 'Görüşme talebi gönder';
+      }
+    }, { signal });
+
+    fetchChallenge();
+
+    document.addEventListener('astro:before-swap', () => {
+      ac.abort();
+      if (turnstileWidgetId && window.turnstile) {
+        try { window.turnstile.remove(turnstileWidgetId); } catch {}
+      }
+    }, { once: true });
+  }
+
+  document.addEventListener('astro:page-load', initConsultationForm);
+</script>

@@ -167,11 +167,3 @@ export const values: { icon: 'user' | 'calendar' | 'globe' | 'shield'; title: st
   { icon: 'globe', title: 'Türkçe ve Almanca', text: 'Sizinle Türkçe, okullar ve kurumlarla Almanca konuşuruz.' },
   { icon: 'shield', title: 'Veriniz bizde kalır', text: 'Paylaştığınız bilgiler üçüncü taraflara gönderilmeden kendi sunucumuzda tutulur.' },
 ];
-
-/* TODO: Görev tanımları ve fotoğraflar netleşince eklenecek */
-export const team = [
-  { name: 'Duha Keskin' },
-  { name: 'Berhak Karaalp' },
-  { name: 'Sabri Kan' },
-  { name: 'Ediz Doy' },
-];

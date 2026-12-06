@@ -1,6 +1,5 @@
 /*
-  Site geneli ayarlar. Eksik bilgiler gelince yalnızca bu dosya güncellenir.
-  TODO işaretli alanlar toplantı kararlarına bağlı olarak doldurulacak.
+  Site geneli ayarlar.
 */
 export const site = {
   name: 'RiseMe Edu',
@@ -8,22 +7,26 @@ export const site = {
   description:
     "Almanya’da üniversite okumak isteyen öğrencilere okul seçiminden vizeye, konaklamadan Almanya’daki ilk haftalara kadar Türkçe danışmanlık.",
 
-  // TODO (01.10 · K04 / G07): Almanya WhatsApp numarası, ülke koduyla ve boşluksuz. Örn. "4915112345678"
-  whatsapp: '',
+  // WhatsApp hattı: ülke koduyla ve boşluksuz
+  whatsapp: '905424817701',
+  whatsappDisplay: '+90 542 481 77 01',
   whatsappMessage: "Merhaba, Almanya’da üniversite hakkında bilgi almak istiyorum.",
 
-  // TODO: alan adı e-postası açılınca
-  email: 'info@risemeedu.com',
+  email: 'destek@risemeedu.com',
 
-  // TODO (01.10 · K03): Ofis adresi ve tescil sonrası ticaret unvanı
   address: {
-    lines: ['Adres bilgisi yakında eklenecek'],
-    mapsUrl: '',
+    lines: ['Bahçelievler Mah. Fatih Cad. No:140/C', 'Merkez / Yalova'],
+    full: 'Bahçelievler Mahallesi, Fatih Caddesi No:140/C, Merkez / Yalova',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Bah%C3%A7elievler+Mahallesi+Fatih+Caddesi+No+140+C+Merkez+Yalova',
   },
-  legalName: '',
+  legalName: 'Karin Taahhüt Yapı İnşaat Emlak Eğitim Danışmanlığı San. Tic. Ltd. Şti.',
+  legalNameFull: 'KARİN TAAHHÜT YAPI İNŞAAT EMLAK EĞİTİM DANIŞMANLIĞI SANAYİ TİCARET LİMİTED ŞİRKETİ',
+  mersis: '0524065101600011',
+  tradeRegistry: 'Yalova Ticaret Sicili Müdürlüğü / 7888',
+  taxNumber: '5240651016',
 
-  // Form, KVKK / İYS metinleri hazır olana kadar kapalı (Plan · Ekim)
-  formEnabled: false,
+  formEnabled: true,
 
   instagram: '',
 } as const;

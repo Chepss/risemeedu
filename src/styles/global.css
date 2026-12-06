@@ -87,6 +87,7 @@ p { text-wrap: pretty; }
 
 .accent { color: var(--sky); }
 .grad-text {
+  padding-right: .06em; margin-right: -.06em;
   background: linear-gradient(100deg, #47cf9f 0%, #0ab085 45%, #83ddb7 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }

@@ -1,33 +1,236 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import EmailLink from '../components/EmailLink.astro';
 import { site } from '../data/site';
-/* TODO: KVKK aydınlatma metni, çerez politikası ve İYS onay metni hazırlanınca bu sayfaya eklenecek. */
-const parts = [
-  { id: 'aydinlatma', title: 'Kişisel verilerin korunması aydınlatma metni' },
-  { id: 'cerez', title: 'Çerez politikası' },
-  { id: 'iys', title: 'Ticari elektronik ileti onayı (İYS)' },
-];
+
+const lastUpdated = 'Aralık 2026';
 ---
-<Base title="KVKK ve gizlilik" description="Kişisel verilerin korunması, çerez politikası ve ticari ileti onayı." noindex>
-  <PageHero eyebrow="Yasal" title="KVKK ve gizlilik" lead="Bu sayfadaki metinler hazırlanıyor. Yayımlanana kadar sitemizde kişisel veri toplayan bir form bulunmuyor." />
+<Base
+  title="KVKK ve gizlilik"
+  description="6698 sayılı KVKK kapsamında RiseMe Edu kişisel verilerin korunması aydınlatma metni, çerez politikası ve ticari elektronik ileti bilgilendirmesi."
+>
+  <PageHero
+    eyebrow="Yasal"
+    title="KVKK ve <span class='accent'>gizlilik</span>."
+    lead="Kişisel verilerinizi 6698 sayılı Kişisel Verilerin Korunması Kanunu ve ilgili mevzuata uygun olarak, şeffaf ve amaçla sınırlı biçimde işliyoruz."
+  >
+    <nav class="jump" aria-label="Sayfa içi">
+      <a href="#aydinlatma">KVKK Aydınlatma Metni</a>
+      <a href="#cerez">Çerez Politikası</a>
+      <a href="#iys">Ticari Elektronik İleti (İYS)</a>
+      <a href="#basvuru">Başvuru ve Haklarınız</a>
+    </nav>
+  </PageHero>
+
   <section class="section legal">
     <div class="container narrow">
-      {parts.map((p) => (
-        <section id={p.id} class="legal__part" data-reveal>
-          <h2>{p.title}</h2>
-          <p>Metin hazırlanıyor.</p>
-        </section>
-      ))}
-      <p class="legal__contact">Sorularınız için: <a class="link" href={`mailto:${site.email}`}>{site.email}</a></p>
+      <div class="legal__meta" data-reveal>
+        <span>Son güncelleme: <b>{lastUpdated}</b></span>
+        <span>Sürüm: <b>1.0</b></span>
+      </div>
+
+      <!-- 1. KVKK AYDINLATMA METNİ -->
+      <article id="aydinlatma" class="legal__part" data-reveal>
+        <p class="legal__kicker">Bölüm 1</p>
+        <h2>Kişisel Verilerin Korunması Aydınlatma Metni</h2>
+        <p>
+          Bu aydınlatma metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”)’nun 10 uncu maddesi ile
+          Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ kapsamında,
+          veri sorumlusu sıfatıyla hareket eden kuruluşumuz tarafından hazırlanmıştır.
+        </p>
+
+        <h3>1. Veri Sorumlusunun Kimliği</h3>
+        <dl class="info-table">
+          <div><dt>Ticaret Unvanı</dt><dd>{site.legalNameFull}</dd></div>
+          <div><dt>Faaliyet Adı / Alan Adı</dt><dd>{site.name} · risemeedu.com</dd></div>
+          <div><dt>Ticaret Sicili</dt><dd>{site.tradeRegistry}</dd></div>
+          <div><dt>MERSİS / Vergi No</dt><dd>{site.mersis} / {site.taxNumber}</dd></div>
+          <div><dt>Merkez ve Faaliyet Adresi</dt><dd>{site.address.full}</dd></div>
+          <div><dt>E-posta</dt><dd><EmailLink class="link" /></dd></div>
+          <div><dt>İletişim / WhatsApp</dt><dd>{site.whatsappDisplay}</dd></div>
+        </dl>
+
+        <h3>2. İşlenen Kişisel Veri Kategorileri</h3>
+        <p>
+          Web sitemiz üzerinden ilettiğiniz ön görüşme / ilgi bildirimleri ve sonrasında kurulabilecek yurt dışı eğitim
+          danışmanlığı süreçleri kapsamında, aşamaya bağlı olarak yalnızca gerekli olan aşağıdaki kişisel veriler işlenebilir:
+        </p>
+        <ul class="legal__list">
+          <li><strong>Kimlik Bilgileri:</strong> Ad, soyad; hizmet sözleşmesi ve başvuru aşamasına geçilmesi hâlinde kimlik/pasaport bilgileri, doğum tarihi ve 18 yaşından küçük öğrencilerde yasal temsilci (veli) kimlik bilgileri.</li>
+          <li><strong>İletişim Bilgileri:</strong> Telefon numarası, e-posta adresi; sözleşme aşamasında ikamet ve tebligat adresi.</li>
+          <li><strong>Eğitim ve Akademik Bilgiler:</strong> Mevcut öğrenim veya mezuniyet durumu, hedef program/bölüm tercihleri; analiz ve başvuru aşamasında diploma, not dökümü (transkript), sınav sonuç belgeleri ve dil yeterlilik belgeleri.</li>
+          <li><strong>Müşteri İşlem ve Süreç Kayıtları:</strong> İlgi bildirimi ve ön görüşme notları, yazılı uygunluk özeti, hizmet sözleşmesi, belge planı, başvuru/kabul kayıtları, fatura ve ödeme bilgileri, şikâyet ve iade talepleri.</li>
+          <li><strong>İşlem Güvenliği Bilgileri:</strong> Form gönderim tarih/saat kaydı, IP adresi, spam ve otomatik bot koruması doğrulama verileri ile aydınlatma/onay kayıtları.</li>
+        </ul>
+        <p class="legal__note">
+          Okul etkinlikleri ve genel bilgilendirme seminerlerinde katılımcı kişisel verisi toplanmaz; okullardan öğrenci veya veli listesi alınmaz.
+          Her kayıt yalnızca öğrenci veya yasal temsilcisinin kendi başvurusuyla açılır.
+        </p>
+
+        <h3>3. Kişisel Verilerin İşlenme Amaçları</h3>
+        <ul class="legal__list">
+          <li>Web sitesi, WhatsApp veya e-posta üzerinden iletilen ön görüşme (ilgi bildirimi) taleplerinin alınması, değerlendirilmesi ve tarafınıza dönüş yapılması,</li>
+          <li>Akademik uygunluk değerlendirmesi, yazılı uygunluk özeti ve teklif süreçlerinin yürütülmesi,</li>
+          <li>Yurt dışı eğitim danışmanlığı hizmet sözleşmesinin kurulması ve ifası (yükseköğretim, Studienkolleg ve dil okulu başvuru dosyalarının hazırlanması; vize, bloke hesap, sağlık sigortası ve barınma süreçlerinde rehberlik sunulması),</li>
+          <li>5580 sayılı Özel Öğretim Kurumları Kanunu, Millî Eğitim Bakanlığı’nın <em>Yurt Dışı Eğitim Danışmanlığı ve Sınav Hizmeti Veren Kuruluşlara Dair Usul ve Esasları</em> (MEBBİS kayıtları ve Valilik/İl Millî Eğitim Müdürlüğü bildirimleri), 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve vergi mevzuatından doğan hukuki yükümlülüklerin yerine getirilmesi,</li>
+          <li>Öğrenci ve veli iletişim süreçlerinin, şikâyet kayıtlarının, cayma ve iade taleplerinin yönetilmesi,</li>
+          <li>Web sitesi ve form altyapısının bilgi güvenliğinin sağlanması, kötüye kullanım ve otomatik bot saldırılarının önlenmesi.</li>
+        </ul>
+
+        <h3>4. Toplama Yöntemi ve Hukuki Sebepler</h3>
+        <p>
+          Kişisel verileriniz; web sitemizdeki ön görüşme formu, e-posta, WhatsApp destek hattı, telefon, çevrim içi veya yüz yüze
+          görüşmeler ve yazılı sözleşmeler aracılığıyla otomatik veya otomatik olmayan yollarla toplanmaktadır. Bu veriler KVKK’nın
+          5 inci maddesinde yer alan aşağıdaki hukuki sebeplere dayanılarak işlenir:
+        </p>
+        <ul class="legal__list">
+          <li><strong>Bir sözleşmenin kurulması veya ifasıyla doğrudan doğruya ilgili olması (md. 5/2-c):</strong> Ön görüşme talebinizin yanıtlanması, analiz görüşmesinin planlanması ve danışmanlık sözleşmesinin yürütülmesi,</li>
+          <li><strong>Hukuki yükümlülüğün yerine getirilmesi (md. 5/2-ç):</strong> MEB / MEBBİS kayıtları, Valilik bildirimleri, faturalama ve tüketici mevzuatı yükümlülükleri,</li>
+          <li><strong>Bir hakkın tesisi, kullanılması veya korunması (md. 5/2-e):</strong> Şikâyet, iade, sözleşme ve olası uyuşmazlık süreçlerinin yürütülmesi,</li>
+          <li><strong>Veri sorumlusunun meşru menfaati (md. 5/2-f):</strong> İlgili kişinin temel hak ve özgürlüklerine zarar vermemek kaydıyla bilgi güvenliğinin ve bot/spam korumasının sağlanması,</li>
+          <li><strong>Açık rıza (md. 5/1):</strong> Yukarıdaki şartlar kapsamı dışında kalan işlemler ile ticari elektronik ileti gönderimleri için ayrı ve özgür iradeye dayalı onay verilmesi hâlinde.</li>
+        </ul>
+
+        <h3>5. 18 Yaşından Küçük Öğrenciler ve Veli Bilgilendirmesi</h3>
+        <p>
+          18 yaşından küçük öğrencilere ilişkin sözleşme, veri işleme ve iletişim süreçleri yasal temsilci (veli) aracılığıyla ve
+          ilgili işleme şartları gözetilerek yürütülür; açık rıza gereken hâllerde yasal temsilciden usulüne uygun rıza alınır.
+          Çocuklara yönelik profilleme ve hedefli reklam yapılmaz. 18 yaşını doldurmuş (reşit) öğrencilerin ailesiyle bilgi paylaşımı,
+          yalnızca öğrencinin yazılı izni ve yetkilendirdiği kapsamla sınırlıdır. Reklam ve tanıtımlarda öğrenci isimleri, fotoğrafları
+          ve başarı bilgileri hiçbir koşulda kullanılmaz.
+        </p>
+
+        <h3>6. Kişisel Verilerin Yurt İçi ve Yurt Dışı Aktarımı</h3>
+        <p>
+          Kişisel verileriniz amacı dışında ve ilgili kişinin (18 yaşından küçükse yasal temsilcisinin) bilgisi/izni olmaksızın üçüncü
+          kişilerle paylaşılmaz, reklam veya pazarlama amacıyla satılmaz.
+        </p>
+        <ul class="legal__list">
+          <li><strong>Yurt içi aktarım (KVKK md. 8):</strong> Yasal yükümlülükler kapsamında Millî Eğitim Bakanlığı (MEBBİS), Yalova Valiliği / Yalova İl Millî Eğitim Müdürlüğü ve yetkili kamu kurumlarına; sözleşme ifası ve hukuki zorunluluklar çerçevesinde yalnızca gerekli kapsamda mali müşavirlik, hukuk danışmanları, yeminli tercüme veya noter süreçlerine aktarılabilir.</li>
+          <li><strong>Yurt dışı aktarım (KVKK md. 9):</strong> Yalnızca danışmanlık sözleşmesi ve yetkilendirmeniz doğrultusunda başvurmayı seçtiğiniz yurt dışındaki eğitim kurumları, resmî başvuru portalları (ör. uni-assist), dil okulları veya ilgili ülkede yetki belgesine sahip barınma sağlayıcılarına; yalnızca başvuru için zorunlu veriyle sınırlı olmak ve KVKK’nın 9 uncu maddesinde öngörülen güvenceler/aktarım şartları sağlanmak kaydıyla aktarım yapılabilir.</li>
+        </ul>
+
+        <h3>7. Saklama Süresi, Veri Güvenliği ve İmha</h3>
+        <p>
+          Kişisel verileriniz, ilgili mevzuatta öngörülen veya işleme amacı için gerekli süre boyunca saklanır. Sözleşmeye dönüşmeyen
+          ön görüşme / ilgi bildirimi kayıtları ile sözleşmeli öğrenci dosyaları ayrı saklama sürelerine tabidir; tüm belgeler için
+          ayrım gözetmeden tek bir süre uygulanmaz. İşleme ve saklama sebebi ortadan kalkan veriler, <em>Kişisel Verilerin Silinmesi,
+          Yok Edilmesi veya Anonim Hale Getirilmesi Hakkında Yönetmelik</em> uyarınca kayıt altına alınarak silinir, yok edilir veya
+          anonimleştirilir.
+        </p>
+        <p>
+          Web sitemiz ve form kayıt altyapımız kendi kontrolümüzdeki sunucu ortamında barındırılmakta olup, görev gereği erişim
+          kısıtlaması, erişim kaydı (loglama) ve düzenli yedekleme dâhil gerekli teknik ve idari tedbirler uygulanmaktadır.
+        </p>
+      </article>
+
+      <!-- 2. ÇEREZ POLİTİKASI -->
+      <article id="cerez" class="legal__part" data-reveal>
+        <p class="legal__kicker">Bölüm 2</p>
+        <h2>Çerez Politikası</h2>
+        <p>
+          <strong>risemeedu.com</strong> internet sitesinde reklam, yeniden pazarlama (remarketing), davranışsal profilleme veya
+          üçüncü taraf izleme amacıyla çerez kullanılmamaktadır.
+        </p>
+        <ul class="legal__list">
+          <li><strong>Zorunlu Teknik ve Güvenlik Mekanizmaları:</strong> Sitenin güvenli biçimde çalışması ve ön görüşme formunun otomatik bot/spam gönderimlerine karşı korunması amacıyla teknik güvenlik doğrulamaları (ve etkinleştirilmesi hâlinde Cloudflare Turnstile bot doğrulama mekanizması kapsamındaki zorunlu güvenlik çerezleri/belirteçleri) kullanılabilir.</li>
+          <li><strong>Analitik ve Tercihler:</strong> Ziyaretçi takibi yapan çerez tabanlı reklam ağları sitede yer almaz. Tarayıcı ayarlarınız üzerinden çerezleri dilediğiniz zaman yönetebilir veya silebilirsiniz; ancak güvenlik doğrulaması için zorunlu teknik mekanizmaların engellenmesi form gönderimini etkileyebilir.</li>
+        </ul>
+      </article>
+
+      <!-- 3. TİCARİ ELEKTRONİK İLETİ (İYS) -->
+      <article id="iys" class="legal__part" data-reveal>
+        <p class="legal__kicker">Bölüm 3</p>
+        <h2>Ticari Elektronik İleti Bilgilendirmesi (İYS)</h2>
+        <p>
+          6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun ve <em>Ticari İletişim ve Ticari Elektronik İletiler Hakkında Yönetmelik</em>
+          uyarınca, web sitemizdeki ön görüşme formunu doldurmanız tarafınıza reklam, kampanya veya tanıtım içerikli ticari elektronik ileti
+          gönderileceği anlamına gelmez.
+        </p>
+        <p>
+          Ön görüşme formunda paylaştığınız telefon ve e-posta bilgileri yalnızca talebinizi yanıtlamak ve ön görüşmenizi planlamak amacıyla
+          kullanılır. Bilgilendirme bülteni, çevrim içi oturum veya etkinlik duyurusu gibi ticari elektronik iletiler yalnızca ayrı, açık ve
+          özgür iradenizle onay vermeniz hâlinde ve İleti Yönetim Sistemi (İYS) kaydı oluşturularak gönderilir. Verdiğiniz onayı dilediğiniz
+          zaman hiçbir gerekçe göstermeksizin <EmailLink class="link" /> adresine yazarak veya İYS üzerinden geri alabilirsiniz.
+        </p>
+      </article>
+
+      <!-- 4. HAKLAR VE BAŞVURU -->
+      <article id="basvuru" class="legal__part" data-reveal>
+        <p class="legal__kicker">Bölüm 4</p>
+        <h2>KVKK Madde 11 Kapsamındaki Haklarınız ve Başvuru Yöntemi</h2>
+        <p>KVKK’nın 11 inci maddesi uyarınca veri sorumlusuna başvurarak kendinizle ilgili olarak:</p>
+        <ul class="legal__list">
+          <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme,</li>
+          <li>İşlenmişse buna ilişkin bilgi talep etme,</li>
+          <li>İşlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+          <li>Yurt içinde veya yurt dışında kişisel verilerin aktarıldığı üçüncü kişileri bilme,</li>
+          <li>Eksik veya yanlış işlenmiş olması hâlinde bunların düzeltilmesini isteme,</li>
+          <li>KVKK’nın 7 nci maddesinde öngörülen şartlar çerçevesinde kişisel verilerin silinmesini veya yok edilmesini isteme,</li>
+          <li>Düzeltme, silme veya yok etme işlemlerinin kişisel verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li>
+          <li>İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonucun ortaya çıkmasına itiraz etme,</li>
+          <li>Kişisel verilerin kanuna aykırı olarak işlenmesi sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
+        </ul>
+        <p>haklarına sahipsiniz.</p>
+
+        <h3>Başvuru Kanalları</h3>
+        <p>
+          Yukarıdaki haklarınıza ilişkin taleplerinizi, <em>Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ</em>’de belirtilen
+          şartlara uygun şekilde:
+        </p>
+        <ul class="legal__list">
+          <li><strong>Yazılı olarak:</strong> Kimliğinizi tevsik edici belgelerle birlikte <strong>{site.address.full}</strong> adresine şahsen veya noter aracılığıyla,</li>
+          <li><strong>E-posta ile:</strong> Kuruluşumuza daha önce bildirdiğiniz ve sistemimizde kayıtlı bulunan e-posta adresiniz üzerinden (veya güvenli elektronik imza / mobil imza ile) <EmailLink class="link" subject="KVKK Başvurusu" /> adresine</li>
+        </ul>
+        <p>
+          iletebilirsiniz. Başvurularınız talebin niteliğine göre en kısa sürede ve en geç <strong>30 (otuz) gün</strong> içinde ücretsiz
+          olarak sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulu tarafından belirlenen
+          tarife uygulanabilir.
+        </p>
+      </article>
+
+      <div class="legal__contact" data-reveal>
+        <p>KVKK, gizlilik veya şikâyet bildirimleriniz için doğrudan ulaşabilirsiniz:</p>
+        <p><EmailLink class="link" /> · <span>{site.whatsappDisplay}</span></p>
+      </div>
     </div>
   </section>
 </Base>
+
 <style>
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; }
+  .jump a { padding: 9px 18px; border-radius: 999px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); color: #fff; font-size: .92rem; font-weight: 600; text-decoration: none; backdrop-filter: blur(8px); transition: background-color .3s, color .3s, box-shadow .3s; }
+  .jump a:hover { background: #fff; color: var(--text); box-shadow: none; }
+
   .legal { padding-top: clamp(2.5rem, 2rem + 2vw, 4rem); }
-  .narrow { max-width: 820px; }
-  .legal__part { padding: 28px 0; border-top: 1px solid var(--line); display: grid; gap: 10px; }
-  .legal__part h2 { font-size: var(--t-xl); }
-  .legal__part p { color: var(--muted); }
-  .legal__contact { padding-top: 28px; border-top: 1px solid var(--line); }
+  .narrow { max-width: 860px; }
+  .legal__meta { display: flex; flex-wrap: wrap; gap: 10px 24px; padding-bottom: 24px; color: var(--muted); font-size: .92rem; }
+  .legal__meta b { color: var(--text); }
+
+  .legal__part { padding: 36px 0; border-top: 1px solid var(--line); display: grid; gap: 16px; scroll-margin-top: 104px; }
+  .legal__kicker { font-family: var(--f-display); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sky-ink); }
+  .legal__part h2 { font-size: var(--t-2xl); }
+  .legal__part h3 { font-size: var(--t-lg); margin-top: 10px; color: var(--navy); }
+  .legal__part p { color: var(--muted); line-height: 1.7; }
+  .legal__part strong { color: var(--text); }
+
+  .legal__list { display: grid; gap: 10px; padding-left: 20px; color: var(--muted); line-height: 1.65; }
+  .legal__list li::marker { color: var(--sky); }
+
+  .legal__note { padding: 16px 20px; border-radius: var(--radius); background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); border-left: 4px solid var(--sky); color: var(--text) !important; font-size: .95rem; }
+
+  .info-table { display: grid; gap: 0; border-radius: var(--radius); background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .info-table > div { display: grid; grid-template-columns: 220px 1fr; gap: 12px 20px; padding: 14px 20px; border-top: 1px solid var(--line); }
+  .info-table > div:first-child { border-top: 0; }
+  .info-table dt { font-family: var(--f-display); font-size: .88rem; font-weight: 700; color: var(--navy); }
+  .info-table dd { margin: 0; color: var(--text); font-size: .95rem; }
+
+  .legal__contact { padding: 28px; margin-top: 12px; border-radius: var(--radius-lg); background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 8px; }
+  .legal__contact p:first-child { color: var(--muted); font-size: .95rem; }
+  .legal__contact span { font-family: var(--f-display); font-weight: 700; color: var(--text); }
+
+  @media (max-width: 640px) {
+    .info-table > div { grid-template-columns: 1fr; gap: 4px; }
+  }
 </style>
